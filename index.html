@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Token Akses</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card" aria-labelledby="judul-verifikasi">
+      <div class="badge">Akses Terverifikasi</div>
+      <h1 id="judul-verifikasi">Verifikasi Token</h1>
+      <p class="subtitle">
+        Masukkan kode kunci akses yang aktif untuk melanjutkan ke halaman tujuan.
+      </p>
+
+      <form id="formToken" class="form-group" novalidate>
+        <label for="inputToken">Kode Kunci</label>
+        <input
+          type="text"
+          id="inputToken"
+          name="inputToken"
+          placeholder="Contoh: Test123 atau Coba1HP"
+          autocomplete="off"
+          required
+        />
+
+        <button type="submit" id="btnMasuk" class="btn-masuk">
+          Masuk
+        </button>
+      </form>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
