@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verifikasi Token Akses</title>
-  <link rel="stylesheet" href="./style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <title>INFO A1 - Access Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -16,8 +15,8 @@
 
     body {
       min-height: 100vh;
-      background-color: #09090d;
-      background-image: radial-gradient(#1c1c26 1px, transparent 1px);
+      background-color: #08080c;
+      background-image: radial-gradient(#1b1b26 1px, transparent 1px);
       background-size: 16px 16px;
       color: #ffffff;
       display: flex;
@@ -34,19 +33,16 @@
       text-align: center;
     }
 
-    .card {
-      width: 100%;
-    }
-
     .badge {
       display: inline-block;
       font-size: 11px;
       letter-spacing: 2px;
       color: #38bdf8;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
       padding: 4px 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
     }
 
     h1 {
@@ -59,67 +55,92 @@
 
     .subtitle {
       font-size: 11px;
-      letter-spacing: 1.5px;
-      color: #71717a;
-      margin-bottom: 28px;
+      letter-spacing: 2px;
+      color: #6b6b7b;
+      margin-bottom: 34px;
       text-transform: uppercase;
     }
 
-    .form-group {
-      width: 100%;
+    /* Wrapper luar untuk label menempel di garis atas + bingkai chamfered */
+    .field-group {
+      position: relative;
+      margin-bottom: 14px;
+      text-align: left;
     }
 
-    .form-group label {
-      display: block;
-      text-align: left;
-      font-size: 11px;
+    .floating-label {
+      position: absolute;
+      top: -7px;
+      left: 14px;
+      z-index: 3;
+      background-color: #08080c;
+      padding: 0 8px;
+      font-size: 10px;
+      font-weight: 600;
       letter-spacing: 1.5px;
       color: #8b8b9e;
-      margin-bottom: 8px;
       text-transform: uppercase;
     }
 
-    /* Kotak input sudut terpotong + tombol PASTE */
-    .input-box {
-      background: #12121a;
-      border: 1px solid #272736;
-      display: flex;
-      align-items: center;
-      padding: 6px 8px 6px 14px;
-      margin-bottom: 14px;
+    /* Lapisan luar sebagai garis border chamfered */
+    .chamfer-border {
+      background: #2b2b3d;
+      padding: 1.5px;
       clip-path: polygon(
         0 0,
-        calc(100% - 12px) 0,
-        100% 12px,
+        calc(100% - 14px) 0,
+        100% 14px,
         100% 100%,
-        12px 100%,
-        0 calc(100% - 12px)
+        14px 100%,
+        0 calc(100% - 14px)
+      );
+      transition: background 0.2s ease;
+    }
+
+    .chamfer-border:focus-within {
+      background: #38bdf8;
+    }
+
+    /* Border menyala merah saat error seperti di gambar */
+    .chamfer-border.is-error {
+      background: #c23b3b;
+    }
+
+    .input-inner {
+      background: #0e0e15;
+      display: flex;
+      align-items: center;
+      padding: 10px 10px 10px 16px;
+      clip-path: polygon(
+        0 0,
+        calc(100% - 13px) 0,
+        100% 13px,
+        100% 100%,
+        13px 100%,
+        0 calc(100% - 13px)
       );
     }
 
-    .input-box:focus-within {
-      border-color: #38bdf8;
-    }
-
-    .input-box input {
+    .input-inner input {
       flex: 1;
       background: transparent;
       border: none;
       outline: none;
       color: #ffffff;
-      font-size: 14px;
-      letter-spacing: 1px;
+      font-size: 13px;
+      letter-spacing: 1.5px;
       width: 100%;
     }
 
-    .input-box input::placeholder {
-      color: #4a4a5e;
+    .input-inner input::placeholder {
+      color: #454556;
     }
 
+    /* Tombol PASTE */
     .btn-paste {
-      background: #1a1b2e;
-      border: 1px solid #2e3254;
-      color: #818cf8;
+      background: #1b1934;
+      border: 1px solid #2f2c59;
+      color: #938ef2;
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 1px;
@@ -128,6 +149,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
       clip-path: polygon(
         0 0,
         calc(100% - 6px) 0,
@@ -136,22 +158,55 @@
         6px 100%,
         0 calc(100% - 6px)
       );
-      transition: 0.2s;
+      transition: 0.15s;
     }
 
     .btn-paste:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
+      background: #26234a;
     }
 
+    /* Kotak Alert Merah Chamfered (Clipboard access denied / Status) */
+    .alert-box {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #331317;
+      color: #e05252;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      clip-path: polygon(
+        0 0,
+        calc(100% - 10px) 0,
+        100% 10px,
+        100% 100%,
+        10px 100%,
+        0 calc(100% - 10px)
+      );
+    }
+
+    .alert-box.show {
+      display: flex;
+    }
+
+    .alert-box svg {
+      flex-shrink: 0;
+    }
+
+    /* Tombol CONTINUE / MASUK */
     .btn-masuk {
       width: 100%;
-      background: #1e1e2c;
-      border: 1px solid #2d2d42;
-      color: #a1a1aa;
+      background: #1a1a27;
+      border: none;
+      color: #5b5b70;
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 2px;
-      padding: 15px;
+      padding: 16px;
       cursor: pointer;
       text-transform: uppercase;
       clip-path: polygon(
@@ -165,21 +220,18 @@
       transition: 0.2s;
     }
 
-    .btn-masuk.active,
-    .btn-masuk:hover {
+    .btn-masuk.active {
       background: #38bdf8;
-      color: #09090d;
-      border-color: #38bdf8;
+      color: #08080c;
     }
 
     .status {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 12px;
-      min-height: 18px;
       color: #94a3b8;
     }
 
-    /* Tombol kecil di paling bawah */
+    /* Tombol WA kecil di paling bawah */
     .bottom-action {
       padding-top: 20px;
       text-align: center;
@@ -208,24 +260,42 @@
       <h1 id="judul-verifikasi">Token di Saluran</h1>
       <p class="subtitle">Access Your Panel</p>
 
-      <form id="formToken" class="form-group" novalidate>
-        <label for="inputToken">Input Key</label>
-        <div class="input-box">
-          <input
-            type="text"
-            id="inputToken"
-            name="inputToken"
-            placeholder="INFOA1-0001.ID"
-            autocomplete="off"
-            required
-          />
-          <button type="button" id="btnPaste" class="btn-paste">
-            PASTE
-          </button>
+      <form id="formToken" novalidate>
+        <div class="field-group">
+          <span class="floating-label">INPUT KEY</span>
+          <div class="chamfer-border" id="inputBorder">
+            <div class="input-inner">
+              <input
+                type="text"
+                id="inputToken"
+                name="inputToken"
+                placeholder="INFOA1-0001.ID"
+                autocomplete="off"
+                required
+              />
+              <button type="button" id="btnPaste" class="btn-paste">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                PASTE
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner Peringatan Merah -->
+        <div id="alertBox" class="alert-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span id="alertText">Clipboard access denied</span>
         </div>
 
         <button type="submit" id="btnMasuk" class="btn-masuk">
-          Masuk
+          CONTINUE
         </button>
       </form>
 
@@ -233,15 +303,15 @@
     </section>
   </main>
 
-  
+  <!-- Tombol kecil di paling bawah -->
   <div class="bottom-action">
     <a
-      href="https://whatsapp.com/channel/0029Vb8g5Li4o7qSpSYOmX0X"
+      href="https://wa.me/6281234567890?text=Halo%20min%2C%20saya%20mau%20tanya%20token%20akses"
       target="_blank"
       rel="noopener noreferrer"
       class="btn-bottom"
     >
-      SALURAN
+      Chat WA
     </a>
   </div>
 
@@ -249,33 +319,53 @@
     const inputTokenEl = document.getElementById('inputToken');
     const btnMasukEl = document.getElementById('btnMasuk');
     const btnPasteEl = document.getElementById('btnPaste');
+    const inputBorderEl = document.getElementById('inputBorder');
+    const alertBoxEl = document.getElementById('alertBox');
+    const alertTextEl = document.getElementById('alertText');
+
+    function showError(msg) {
+      inputBorderEl.classList.add('is-error');
+      alertTextEl.textContent = msg;
+      alertBoxEl.classList.add('show');
+    }
+
+    function clearError() {
+      inputBorderEl.classList.remove('is-error');
+      alertBoxEl.classList.remove('show');
+    }
 
     function updateBtnState() {
-      if (inputTokenEl && btnMasukEl) {
-        if (inputTokenEl.value.trim().length > 0) {
-          btnMasukEl.classList.add('active');
-        } else {
-          btnMasukEl.classList.remove('active');
-        }
+      if (inputTokenEl.value.trim().length > 0) {
+        btnMasukEl.classList.add('active');
+      } else {
+        btnMasukEl.classList.remove('active');
       }
     }
 
-    if (inputTokenEl) {
-      inputTokenEl.addEventListener('input', updateBtnState);
-    }
+    inputTokenEl.addEventListener('input', () => {
+      clearError();
+      updateBtnState();
+    });
 
-    if (btnPasteEl && inputTokenEl) {
-      btnPasteEl.addEventListener('click', async () => {
-        try {
-          const text = await navigator.clipboard.readText();
-          inputTokenEl.value = text.trim();
-          updateBtnState();
-          inputTokenEl.focus();
-        } catch (err) {
-          inputTokenEl.focus();
+    btnPasteEl.addEventListener('click', async () => {
+      clearError();
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          throw new Error('Unsupported');
         }
-      });
-    }
+        const text = await navigator.clipboard.readText();
+        if (!text) {
+          showError('Clipboard kosong');
+          return;
+        }
+        inputTokenEl.value = text.trim();
+        updateBtnState();
+        inputTokenEl.focus();
+      } catch (err) {
+        showError('Clipboard access denied');
+        inputTokenEl.focus();
+      }
+    });
   </script>
 
   <script src="./script.js"></script>
