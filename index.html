@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INFO A1 - Access Panel</title>
+  <title>Verifikasi Token Akses</title>
+  <link rel="stylesheet" href="./style.css" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * {
@@ -16,7 +17,6 @@
     body {
       min-height: 100vh;
       background-color: #09090d;
-      /* Efek titik-titik halus seperti di referensi */
       background-image: radial-gradient(#1c1c26 1px, transparent 1px);
       background-size: 16px 16px;
       color: #ffffff;
@@ -32,6 +32,10 @@
       max-width: 400px;
       margin: auto 0;
       text-align: center;
+    }
+
+    .card {
+      width: 100%;
     }
 
     .badge {
@@ -50,17 +54,22 @@
       font-weight: 700;
       letter-spacing: 3px;
       margin-bottom: 8px;
+      text-transform: uppercase;
     }
 
     .subtitle {
       font-size: 11px;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       color: #71717a;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
       text-transform: uppercase;
     }
 
-    .input-label {
+    .form-group {
+      width: 100%;
+    }
+
+    .form-group label {
       display: block;
       text-align: left;
       font-size: 11px;
@@ -70,9 +79,8 @@
       text-transform: uppercase;
     }
 
-    /* Kotak Input dengan sudut terpotong (chamfered) */
-    .input-wrapper {
-      position: relative;
+    /* Kotak input sudut terpotong + tombol PASTE */
+    .input-box {
       background: #12121a;
       border: 1px solid #272736;
       display: flex;
@@ -89,11 +97,11 @@
       );
     }
 
-    .input-wrapper:focus-within {
+    .input-box:focus-within {
       border-color: #38bdf8;
     }
 
-    .input-wrapper input {
+    .input-box input {
       flex: 1;
       background: transparent;
       border: none;
@@ -104,11 +112,10 @@
       width: 100%;
     }
 
-    .input-wrapper input::placeholder {
+    .input-box input::placeholder {
       color: #4a4a5e;
     }
 
-    /* Tombol PASTE di sebelah kanan input */
     .btn-paste {
       background: #1a1b2e;
       border: 1px solid #2e3254;
@@ -136,8 +143,7 @@
       transform: scale(0.96);
     }
 
-    /* Tombol MASUK / CONTINUE lebar penuh */
-    .btn-submit {
+    .btn-masuk {
       width: 100%;
       background: #1e1e2c;
       border: 1px solid #2d2d42;
@@ -159,104 +165,119 @@
       transition: 0.2s;
     }
 
-    /* Tombol menyala biru saat key sudah diisi */
-    .btn-submit.active,
-    .btn-submit:hover {
+    .btn-masuk.active,
+    .btn-masuk:hover {
       background: #38bdf8;
       color: #09090d;
       border-color: #38bdf8;
     }
 
-    /* Tombol WA kecil di paling bawah */
-    .wa-footer {
+    .status {
+      margin-top: 14px;
+      font-size: 12px;
+      min-height: 18px;
+      color: #94a3b8;
+    }
+
+    /* Tombol kecil di paling bawah */
+    .bottom-action {
       padding-top: 20px;
       text-align: center;
     }
 
-    .btn-wa {
+    .btn-bottom {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       background-color: #16a34a;
       color: #ffffff;
       font-size: 11px;
       font-weight: 600;
       text-decoration: none;
-      padding: 6px 14px;
+      padding: 6px 16px;
       border-radius: 999px;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
     }
   </style>
 </head>
 <body>
+  <main class="container">
+    <section class="card" aria-labelledby="judul-verifikasi">
+      <div class="badge">Safe</div>
+      <h1 id="judul-verifikasi">Token di Saluran</h1>
+      <p class="subtitle">Access Your Panel</p>
 
-  <div class="container">
-    <div class="badge">Safe</div>
-    <h1>TOKEN DI SALURAN</h1>
-    <p class="subtitle">Access Your Panel</p>
+      <form id="formToken" class="form-group" novalidate>
+        <label for="inputToken">Input Key</label>
+        <div class="input-box">
+          <input
+            type="text"
+            id="inputToken"
+            name="inputToken"
+            placeholder="INFOA1-0001.ID"
+            autocomplete="off"
+            required
+          />
+          <button type="button" id="btnPaste" class="btn-paste">
+            PASTE
+          </button>
+        </div>
 
-    <label class="input-label" for="tokenInput">INPUT KEY</label>
-    <div class="input-wrapper">
-      <input
-        type="text"
-        id="tokenInput"
-        placeholder="INFOA1-0001.ID"
-        autocomplete="off"
-      />
-      <button type="button" class="btn-paste" onclick="pasteToken()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-        </svg>
-        PASTE
-      </button>
-    </div>
+        <button type="submit" id="btnMasuk" class="btn-masuk">
+          Masuk
+        </button>
+      </form>
 
-    <button type="button" id="loginBtn" class="btn-submit">
-      MASUK
-    </button>
-  </div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+  </main>
 
-  <!-- Tombol WA kecil di paling bawah -->
-  <div class="wa-footer">
+  
+  <div class="bottom-action">
     <a
       href="https://whatsapp.com/channel/0029Vb8g5Li4o7qSpSYOmX0X"
       target="_blank"
       rel="noopener noreferrer"
-      class="btn-wa"
+      class="btn-bottom"
     >
       SALURAN
     </a>
   </div>
 
   <script>
-    const tokenInput = document.getElementById('tokenInput');
-    const loginBtn = document.getElementById('loginBtn');
+    const inputTokenEl = document.getElementById('inputToken');
+    const btnMasukEl = document.getElementById('btnMasuk');
+    const btnPasteEl = document.getElementById('btnPaste');
 
-    // Fungsi tombol PASTE otomatis dari clipboard HP
-    async function pasteToken() {
-      try {
-        const text = await navigator.clipboard.readText();
-        tokenInput.value = text.trim();
-        cekInput();
-      } catch (err) {
-        tokenInput.focus();
-        alert('Izinkan akses tempel (paste) atau tempel manual di kolom.');
+    function updateBtnState() {
+      if (inputTokenEl && btnMasukEl) {
+        if (inputTokenEl.value.trim().length > 0) {
+          btnMasukEl.classList.add('active');
+        } else {
+          btnMasukEl.classList.remove('active');
+        }
       }
     }
 
-    // Nyalakan tombol MASUK kalau kolom sudah terisi
-    function cekInput() {
-      if (tokenInput.value.trim().length > 0) {
-        loginBtn.classList.add('active');
-      } else {
-        loginBtn.classList.remove('active');
-      }
+    if (inputTokenEl) {
+      inputTokenEl.addEventListener('input', updateBtnState);
     }
 
-    tokenInput.addEventListener('input', cekInput);
+    if (btnPasteEl && inputTokenEl) {
+      btnPasteEl.addEventListener('click', async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          inputTokenEl.value = text.trim();
+          updateBtnState();
+          inputTokenEl.focus();
+        } catch (err) {
+          inputTokenEl.focus();
+        }
+      });
+    }
   </script>
 
-  <!-- Tempel kode script Supabase kamu di bawah sini -->
+  <script src="./script.js"></script>
 </body>
 </html>
-
