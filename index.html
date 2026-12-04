@@ -37,9 +37,9 @@
       display: inline-block;
       font-size: 11px;
       letter-spacing: 2px;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.3);
       padding: 4px 12px;
       margin-bottom: 16px;
       text-transform: uppercase;
@@ -61,7 +61,7 @@
       text-transform: uppercase;
     }
 
-    /* Wrapper luar untuk label menempel di garis atas + bingkai chamfered */
+    /* Field Input + Label Memotong Garis Atas */
     .field-group {
       position: relative;
       margin-bottom: 14px;
@@ -82,7 +82,6 @@
       text-transform: uppercase;
     }
 
-    /* Lapisan luar sebagai garis border chamfered */
     .chamfer-border {
       background: #2b2b3d;
       padding: 1.5px;
@@ -98,12 +97,15 @@
     }
 
     .chamfer-border:focus-within {
-      background: #38bdf8;
+      background: #8b5cf6;
     }
 
-    /* Border menyala merah saat error seperti di gambar */
     .chamfer-border.is-error {
       background: #c23b3b;
+    }
+
+    .chamfer-border.is-success {
+      background: #22c55e;
     }
 
     .input-inner {
@@ -127,7 +129,7 @@
       border: none;
       outline: none;
       color: #ffffff;
-      font-size: 13px;
+      font-size: 14px;
       letter-spacing: 1.5px;
       width: 100%;
     }
@@ -136,8 +138,8 @@
       color: #454556;
     }
 
-    /* Tombol PASTE */
-    .btn-paste {
+    /* Tombol PASTE / CLEAR di sebelah kanan input */
+    .btn-action-input {
       background: #1b1934;
       border: 1px solid #2f2c59;
       color: #938ef2;
@@ -161,18 +163,21 @@
       transition: 0.15s;
     }
 
-    .btn-paste:active {
-      transform: scale(0.95);
-      background: #26234a;
+    .btn-action-input.is-clear {
+      background: #181824;
+      border-color: #2d2d42;
+      color: #a1a1aa;
     }
 
-    /* Kotak Alert Merah Chamfered (Clipboard access denied / Status) */
-    .alert-box {
+    .btn-action-input:active {
+      transform: scale(0.95);
+    }
+
+    /* SATU KOTAK STATUS UNIFIED (Peringatan, Token Salah, Token Benar) */
+    .status-banner {
       display: none;
       align-items: center;
       gap: 10px;
-      background: #331317;
-      color: #e05252;
       font-size: 11px;
       font-weight: 500;
       letter-spacing: 0.5px;
@@ -189,12 +194,27 @@
       );
     }
 
-    .alert-box.show {
+    .status-banner.show {
       display: flex;
     }
 
-    .alert-box svg {
+    .status-banner.error {
+      background: #331317;
+      color: #e05252;
+    }
+
+    .status-banner.success {
+      background: #11301e;
+      color: #4ade80;
+    }
+
+    .status-banner svg {
       flex-shrink: 0;
+    }
+
+    /* Elemen #status tersembunyi untuk ditangkap otomatis dari script.js lama */
+    #status {
+      display: none !important;
     }
 
     /* Tombol CONTINUE / MASUK */
@@ -209,6 +229,10 @@
       padding: 16px;
       cursor: pointer;
       text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       clip-path: polygon(
         0 0,
         calc(100% - 12px) 0,
@@ -221,14 +245,27 @@
     }
 
     .btn-masuk.active {
-      background: #38bdf8;
-      color: #08080c;
+      background: #8b5cf6;
+      color: #ffffff;
     }
 
-    .status {
-      margin-top: 12px;
-      font-size: 12px;
-      color: #94a3b8;
+    .btn-masuk.loading {
+      background: #1a1a27;
+      color: #8b8b9e;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #3f3f52;
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     /* Tombol WA kecil di paling bawah */
@@ -273,33 +310,30 @@
                 autocomplete="off"
                 required
               />
-              <button type="button" id="btnPaste" class="btn-paste">
+              <button type="button" id="btnActionInput" class="btn-action-input">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
-                PASTE
+                <span>PASTE</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Banner Peringatan Merah -->
-        <div id="alertBox" class="alert-box">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-            <line x1="12" y1="9" x2="12" y2="13"></line>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-          </svg>
-          <span id="alertText">Clipboard access denied</span>
+        <!-- Satu Tempat untuk Peringatan, Token Salah, dan Token Benar -->
+        <div id="statusBanner" class="status-banner" role="alert">
+          <span id="statusIcon"></span>
+          <span id="statusText"></span>
         </div>
+
+        <!-- Penampung status asli dari script.js lama -->
+        <div id="status" role="status" aria-live="polite"></div>
 
         <button type="submit" id="btnMasuk" class="btn-masuk">
           CONTINUE
         </button>
       </form>
-
-      <div id="status" class="status" role="status" aria-live="polite"></div>
     </section>
   </main>
 
@@ -316,56 +350,127 @@
   </div>
 
   <script>
+    const formTokenEl = document.getElementById('formToken');
     const inputTokenEl = document.getElementById('inputToken');
+    const btnActionInputEl = document.getElementById('btnActionInput');
     const btnMasukEl = document.getElementById('btnMasuk');
-    const btnPasteEl = document.getElementById('btnPaste');
     const inputBorderEl = document.getElementById('inputBorder');
-    const alertBoxEl = document.getElementById('alertBox');
-    const alertTextEl = document.getElementById('alertText');
+    const statusBannerEl = document.getElementById('statusBanner');
+    const statusIconEl = document.getElementById('statusIcon');
+    const statusTextEl = document.getElementById('statusText');
+    const legacyStatusEl = document.getElementById('status');
 
-    function showError(msg) {
-      inputBorderEl.classList.add('is-error');
-      alertTextEl.textContent = msg;
-      alertBoxEl.classList.add('show');
+    const ICON_WARN = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
+    const ICON_OK = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+    const ICON_PASTE = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+    const ICON_CLEAR = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
+    function setBanner(type, message) {
+      inputBorderEl.classList.remove('is-error', 'is-success');
+      statusBannerEl.classList.remove('error', 'success', 'show');
+
+      if (!message) return;
+
+      if (type === 'success') {
+        inputBorderEl.classList.add('is-success');
+        statusBannerEl.classList.add('success', 'show');
+        statusIconEl.innerHTML = ICON_OK;
+      } else {
+        inputBorderEl.classList.add('is-error');
+        statusBannerEl.classList.add('error', 'show');
+        statusIconEl.innerHTML = ICON_WARN;
+      }
+      statusTextEl.textContent = message;
     }
 
-    function clearError() {
-      inputBorderEl.classList.remove('is-error');
-      alertBoxEl.classList.remove('show');
-    }
-
-    function updateBtnState() {
-      if (inputTokenEl.value.trim().length > 0) {
+    function syncInputUI() {
+      const hasValue = inputTokenEl.value.trim().length > 0;
+      if (hasValue) {
+        btnActionInputEl.classList.add('is-clear');
+        btnActionInputEl.innerHTML = `${ICON_CLEAR}<span>CLEAR</span>`;
         btnMasukEl.classList.add('active');
       } else {
+        btnActionInputEl.classList.remove('is-clear');
+        btnActionInputEl.innerHTML = `${ICON_PASTE}<span>PASTE</span>`;
         btnMasukEl.classList.remove('active');
       }
     }
 
-    inputTokenEl.addEventListener('input', () => {
-      clearError();
-      updateBtnState();
-    });
+    // Tombol PASTE otomatis berubah jadi CLEAR saat ada teks
+    btnActionInputEl.addEventListener('click', async () => {
+      if (inputTokenEl.value.trim().length > 0) {
+        inputTokenEl.value = '';
+        setBanner(null, '');
+        syncInputUI();
+        inputTokenEl.focus();
+        return;
+      }
 
-    btnPasteEl.addEventListener('click', async () => {
-      clearError();
+      setBanner(null, '');
       try {
         if (!navigator.clipboard || !navigator.clipboard.readText) {
-          throw new Error('Unsupported');
+          throw new Error('Denied');
         }
         const text = await navigator.clipboard.readText();
-        if (!text) {
-          showError('Clipboard kosong');
+        if (!text || !text.trim()) {
+          setBanner('error', 'Clipboard kosong.');
+          inputTokenEl.focus();
           return;
         }
         inputTokenEl.value = text.trim();
-        updateBtnState();
+        syncInputUI();
         inputTokenEl.focus();
       } catch (err) {
-        showError('Clipboard access denied');
+        setBanner('error', 'Clipboard access denied');
         inputTokenEl.focus();
       }
     });
+
+    inputTokenEl.addEventListener('input', () => {
+      setBanner(null, '');
+      syncInputUI();
+    });
+
+    // Efek tombol VERIFYING saat submit
+    formTokenEl.addEventListener('submit', () => {
+      if (!inputTokenEl.value.trim()) {
+        setBanner('error', 'Masukkan kode kunci terlebih dahulu.');
+        return;
+      }
+      btnMasukEl.classList.add('loading');
+      btnMasukEl.innerHTML = `<span class="spinner"></span><span>VERIFYING</span>`;
+    });
+
+    // Pantau perubahan teks di #status dari script.js lama dan arahkan ke satu banner utama
+    const observer = new MutationObserver(() => {
+      const msg = legacyStatusEl.textContent.trim();
+      if (!msg) return;
+
+      const lower = msg.toLowerCase();
+      // Jika sedang proses memuat/cek dari script.js
+      if (lower.includes('memeriksa') || lower.includes('loading') || lower.includes('verif') || lower.includes('cek')) {
+        btnMasukEl.classList.add('loading');
+        btnMasukEl.innerHTML = `<span class="spinner"></span><span>VERIFYING</span>`;
+        return;
+      }
+
+      // Kembalikan tombol CONTINUE ke normal setelah hasil keluar
+      btnMasukEl.classList.remove('loading');
+      btnMasukEl.innerHTML = 'CONTINUE';
+      syncInputUI();
+
+      // Deteksi apakah hasil dari script.js berhasil atau gagal
+      const isSuccess =
+        lower.includes('berhasil') ||
+        lower.includes('valid') && !lower.includes('invalid') && !lower.includes('tidak valid') ||
+        lower.includes('sukses') ||
+        lower.includes('benar') ||
+        lower.includes('mengalihkan');
+
+      setBanner(isSuccess ? 'success' : 'error', msg);
+    });
+
+    observer.observe(legacyStatusEl, { childList: true, subtree: true, characterData: true });
   </script>
 
   <script src="./script.js"></script>
