@@ -413,7 +413,7 @@
         }
         const text = await navigator.clipboard.readText();
         if (!text || !text.trim()) {
-          setBanner('error', 'Clipboard kosong.');
+          setBanner('error', 'Clipboard is empty.');
           inputTokenEl.focus();
           return;
         }
@@ -421,7 +421,7 @@
         syncInputUI();
         inputTokenEl.focus();
       } catch (err) {
-        setBanner('error', 'Clipboard access denied');
+        setBanner('error', 'Clipboard access denied.');
         inputTokenEl.focus();
       }
     });
@@ -441,14 +441,20 @@
       btnMasukEl.innerHTML = `<span class="spinner"></span><span>VERIFYING</span>`;
     });
 
-    // Pantau perubahan teks di #status dari script.js lama dan arahkan ke satu banner utama
+    // Pantau perubahan teks di #status dari script.js dan arahkan ke satu banner utama
     const observer = new MutationObserver(() => {
       const msg = legacyStatusEl.textContent.trim();
       if (!msg) return;
 
       const lower = msg.toLowerCase();
       // Jika sedang proses memuat/cek dari script.js
-      if (lower.includes('memeriksa') || lower.includes('loading') || lower.includes('verif') || lower.includes('cek')) {
+      if (
+        lower.includes('checking') ||
+        lower.includes('memeriksa') ||
+        lower.includes('loading') ||
+        lower.includes('verif') ||
+        lower.includes('cek')
+      ) {
         btnMasukEl.classList.add('loading');
         btnMasukEl.innerHTML = `<span class="spinner"></span><span>VERIFYING</span>`;
         return;
@@ -461,8 +467,10 @@
 
       // Deteksi apakah hasil dari script.js berhasil atau gagal
       const isSuccess =
+        (lower.includes('valid') && !lower.includes('invalid') && !lower.includes('not valid') && !lower.includes('tidak valid')) ||
+        lower.includes('redirecting') ||
+        lower.includes('success') ||
         lower.includes('berhasil') ||
-        lower.includes('valid') && !lower.includes('invalid') && !lower.includes('tidak valid') ||
         lower.includes('sukses') ||
         lower.includes('benar') ||
         lower.includes('mengalihkan');
