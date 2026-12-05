@@ -45,83 +45,47 @@ function setStatus(pesan, tipe) {
 }
 
 async function klaimDanValidasiToken(kodeInput) {
-  const endpoint = `${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(kodeInput)}&select=*`;
+  const deviceId = getDeviceId();
+  const defaultDurasiMs = hitungDurasiMs("24 jam");
 
-  const res = await fetch(endpoint, {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/cek_kunci_login`, {
+    method: "POST",
     headers: {
       apikey: SUPABASE_KEY,
       Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
     },
+    body: JSON.stringify({
+      p_kode: kodeInput,
+      p_device_id: deviceId,
+      p_durasi_ms: defaultDurasiMs,
+    }),
   });
 
   if (!res.ok) {
-    throw new Error("Failed to connect to Supabase database.");
+    throw new Error("Failed to connect to Supabase RPC.");
   }
 
-  const rows = await res.json();
-  if (!Array.isArray(rows) || rows.length === 0) {
-    return { valid: false, alasan: "Token not found!" };
+  const data = await res.json();
+
+  if (!data || data.valid !== true) {
+    return {
+      valid: false,
+      alasan: (data && data.alasan) || "Token not found!",
+    };
   }
 
-  const row = rows[0];
-  if (row.aktif !== true) {
-    return { valid: false, alasan: "Token is no longer active!" };
+  // Jika kunci universal -> tidak menyimpan lock sesi lokal reguler
+  if (data.universal === true) {
+    return { valid: true, universal: true };
   }
 
-  const tipe = String(row.type_kunci || "").toLowerCase().trim();
-  const isUniversal = tipe === "universal" || tipe === "permanen";
+  try {
+    localStorage.setItem("infoa1_active_key", kodeInput);
+    localStorage.setItem("infoa1_last_device", deviceId);
+  } catch (_) {}
 
-  // Kunci universal melewati pengecekan batas waktu dan penguncian 1 perangkat
-  if (isUniversal) {
-    return { valid: true };
-  }
-
-  const sekarang = Date.now();
-
-  // Cek apakah sudah melewati batas waktu
-  if (row.expired_at) {
-    const expTime = new Date(row.expired_at).getTime();
-    if (!Number.isNaN(expTime) && sekarang > expTime) {
-      return { valid: false, alasan: "Token has expired!" };
-    }
-  }
-
-  const deviceId = getDeviceId();
-
-  // Jika belum terikat ke perangkat mana pun -> kunci ke perangkat ini dan set expired_at
-  if (!row.device_id) {
-    const durasiMs = hitungDurasiMs(row.type_kunci);
-    const dipakaiBaru = new Date(sekarang).toISOString();
-    const expiredBaru = new Date(sekarang + durasiMs).toISOString();
-
-    const updateRes = await fetch(endpoint, {
-      method: "PATCH",
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: JSON.stringify({
-        device_id: deviceId,
-        dipakai_at: dipakaiBaru,
-        expired_at: expiredBaru,
-      }),
-    });
-
-    if (!updateRes.ok) {
-      throw new Error("Failed to lock token to this device (check UPDATE policy in Supabase RLS).");
-    }
-
-    return { valid: true };
-  }
-
-  // Jika sudah pernah dikunci -> wajib sama dengan perangkat saat ini
-  if (row.device_id !== deviceId) {
-    return { valid: false, alasan: "Token has already been used on another device!" };
-  }
-
-  return { valid: true };
+  return { valid: true, universal: false };
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -161,4 +125,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
-        
