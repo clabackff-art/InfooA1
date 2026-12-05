@@ -55,17 +55,17 @@ async function klaimDanValidasiToken(kodeInput) {
   });
 
   if (!res.ok) {
-    throw new Error("Gagal terhubung ke database Supabase.");
+    throw new Error("Failed to connect to Supabase database.");
   }
 
   const rows = await res.json();
   if (!Array.isArray(rows) || rows.length === 0) {
-    return { valid: false, alasan: "Token tidak ditemukan!" };
+    return { valid: false, alasan: "Token not found!" };
   }
 
   const row = rows[0];
   if (row.aktif !== true) {
-    return { valid: false, alasan: "Token sudah tidak aktif!" };
+    return { valid: false, alasan: "Token is no longer active!" };
   }
 
   const tipe = String(row.type_kunci || "").toLowerCase().trim();
@@ -82,7 +82,7 @@ async function klaimDanValidasiToken(kodeInput) {
   if (row.expired_at) {
     const expTime = new Date(row.expired_at).getTime();
     if (!Number.isNaN(expTime) && sekarang > expTime) {
-      return { valid: false, alasan: "Token sudah melewati batas waktu!" };
+      return { valid: false, alasan: "Token has expired!" };
     }
   }
 
@@ -110,7 +110,7 @@ async function klaimDanValidasiToken(kodeInput) {
     });
 
     if (!updateRes.ok) {
-      throw new Error("Gagal mengunci token ke perangkat ini (periksa policy UPDATE di RLS Supabase).");
+      throw new Error("Failed to lock token to this device (check UPDATE policy in Supabase RLS).");
     }
 
     return { valid: true };
@@ -118,7 +118,7 @@ async function klaimDanValidasiToken(kodeInput) {
 
   // Jika sudah pernah dikunci -> wajib sama dengan perangkat saat ini
   if (row.device_id !== deviceId) {
-    return { valid: false, alasan: "Token sudah digunakan di perangkat lain!" };
+    return { valid: false, alasan: "Token has already been used on another device!" };
   }
 
   return { valid: true };
@@ -136,23 +136,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const kode = inputEl.value.trim();
 
     if (!kode) {
-      setStatus("Masukkan token terlebih dahulu!", "error");
+      setStatus("Please enter a token first!", "error");
       inputEl.focus();
       return;
     }
 
     btnEl.disabled = true;
-    setStatus("Memeriksa token, batas waktu, dan perangkat...", "info");
+    setStatus("Checking token, expiration, and device...", "info");
 
     try {
       const hasil = await klaimDanValidasiToken(kode);
       if (hasil.valid) {
-        setStatus("Token valid! Mengalihkan ke halaman tujuan...", "success");
+        setStatus("Token valid! Redirecting to destination page...", "success");
         setTimeout(() => {
           window.location.href = TUJUAN_URL;
         }, 500);
       } else {
-        setStatus(hasil.alasan || "Token tidak valid!", "error");
+        setStatus(hasil.alasan || "Invalid token!", "error");
         btnEl.disabled = false;
       }
     } catch (err) {
@@ -161,3 +161,4 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+        
