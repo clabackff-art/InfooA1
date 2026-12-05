@@ -294,7 +294,7 @@
   <main class="container">
     <section class="card" aria-labelledby="judul-verifikasi">
       <div class="badge">INFO A1</div>
-      <h1 id="judul-verifikasi">Token di Saluran</h1>
+      <h1 id="judul-verifikasi">Key di Saluran</h1>
       <p class="subtitle">Access Your Panel</p>
 
       <form id="formToken" novalidate>
@@ -434,7 +434,7 @@
     // Efek tombol VERIFYING saat submit
     formTokenEl.addEventListener('submit', () => {
       if (!inputTokenEl.value.trim()) {
-        setBanner('error', 'Masukkan kode kunci terlebih dahulu.');
+        setBanner('error', 'Enter the key first.');
         return;
       }
       btnMasukEl.classList.add('loading');
