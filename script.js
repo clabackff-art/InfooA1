@@ -21,7 +21,6 @@ function getDeviceId() {
   return id;
 }
 
-// Menghitung durasi (ms) dari teks seperti "1 jam", "12 jam", atau "1 hari" (default 24 jam)
 function hitungDurasiMs(typeKunci) {
   const teks = String(typeKunci || "").toLowerCase().trim();
   const jamMatch = teks.match(/(\d+)\s*jam/);
@@ -75,7 +74,6 @@ async function klaimDanValidasiToken(kodeInput) {
     };
   }
 
-  // Jika kunci universal -> tidak menyimpan lock sesi lokal reguler
   if (data.universal === true) {
     return { valid: true, universal: true };
   }
