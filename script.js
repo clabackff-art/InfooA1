@@ -60,12 +60,12 @@ async function klaimDanValidasiToken(kodeInput) {
 
   const rows = await res.json();
   if (!Array.isArray(rows) || rows.length === 0) {
-    return { valid: false, alasan: "Token not found!" };
+    return { valid: false, alasan: "Invalid key!" };
   }
 
   const row = rows[0];
   if (row.aktif !== true) {
-    return { valid: false, alasan: "Token is no longer active!" };
+    return { valid: false, alasan: "Key is no longer active!" };
   }
 
   const tipe = String(row.type_kunci || "").toLowerCase().trim();
@@ -82,7 +82,7 @@ async function klaimDanValidasiToken(kodeInput) {
   if (row.expired_at) {
     const expTime = new Date(row.expired_at).getTime();
     if (!Number.isNaN(expTime) && sekarang > expTime) {
-      return { valid: false, alasan: "Token has expired!" };
+      return { valid: false, alasan: "Key has expired!" };
     }
   }
 
@@ -110,7 +110,7 @@ async function klaimDanValidasiToken(kodeInput) {
     });
 
     if (!updateRes.ok) {
-      throw new Error("Failed to lock token to this device (check UPDATE policy in Supabase RLS).");
+      throw new Error("Failed to lock key to this device (check UPDATE policy in Supabase RLS).");
     }
 
     return { valid: true };
@@ -118,7 +118,7 @@ async function klaimDanValidasiToken(kodeInput) {
 
   // Jika sudah pernah dikunci -> wajib sama dengan perangkat saat ini
   if (row.device_id !== deviceId) {
-    return { valid: false, alasan: "Token has already been used on another device!" };
+    return { valid: false, alasan: "Key sudah digunakan di perangkat lain!" };
   }
 
   return { valid: true };
