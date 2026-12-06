@@ -55,7 +55,7 @@ async function klaimDanValidasiToken(kodeInput) {
   });
 
   if (!res.ok) {
-    throw new Error("Failed to connect to Supabase database.");
+    throw new Error("Failed to connect to database.");
   }
 
   const rows = await res.json();
@@ -136,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const kode = inputEl.value.trim();
 
     if (!kode) {
-      setStatus("Please enter a token first!", "error");
+      setStatus("Please enter a key!", "error");
       inputEl.focus();
       return;
     }
@@ -147,12 +147,12 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const hasil = await klaimDanValidasiToken(kode);
       if (hasil.valid) {
-        setStatus("Token valid! Redirecting to destination page...", "success");
+        setStatus("Valid key! retrieving data", "success");
         setTimeout(() => {
           window.location.href = TUJUAN_URL;
         }, 500);
       } else {
-        setStatus(hasil.alasan || "Invalid token!", "error");
+        setStatus(hasil.alasan || "Invalid key!", "error");
         btnEl.disabled = false;
       }
     } catch (err) {
