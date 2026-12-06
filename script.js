@@ -65,7 +65,7 @@ async function klaimDanValidasiToken(kodeInput) {
 
   const row = rows[0];
   if (row.aktif !== true) {
-    return { valid: false, alasan: "Key is no longer active!" };
+    return { valid: false, alasan: "Key has expired!" };
   }
 
   const tipe = String(row.type_kunci || "").toLowerCase().trim();
