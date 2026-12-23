@@ -256,6 +256,7 @@
       font-size: 11px;
       margin-top: 12px;
       letter-spacing: 0.5px;
+      word-break: break-word;
     }
 
     .bottom-action {
@@ -451,16 +452,20 @@
 
     async function sinkronDariDatabase() {
       try {
-        const endpoint = `${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(savedKey)}&select=aktif,type_kunci,expired_at`;
+        // Sama persis dengan script.js (pakai select=*)
+        const endpoint = `${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(savedKey)}&select=*`;
         const res = await fetch(endpoint, {
-          cache: "no-store",
           headers: {
             apikey: SUPABASE_KEY,
             Authorization: `Bearer ${SUPABASE_KEY}`,
           },
         });
 
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) {
+          const detail = await res.text();
+          throw new Error(`HTTP ${res.status} - ${detail}`);
+        }
+
         const rows = await res.json();
 
         if (!Array.isArray(rows) || rows.length === 0) {
@@ -483,7 +488,7 @@
           jalankanTimer(row.expired_at);
         }
       } catch (err) {
-        setExpiredUI("Gagal sinkron database: " + err.message);
+        setExpiredUI("Gagal sinkron: " + err.message);
       }
     }
 
@@ -492,3 +497,4 @@
   </script>
 </body>
 </html>
+
