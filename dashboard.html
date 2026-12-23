@@ -451,7 +451,7 @@
 
     async function sinkronDariDatabase() {
       try {
-        const endpoint = `${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(savedKey)}&select=aktif,type_kunci,expired_at&_t=${Date.now()}`;
+        const endpoint = `${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(savedKey)}&select=aktif,type_kunci,expired_at`;
         const res = await fetch(endpoint, {
           cache: "no-store",
           headers: {
