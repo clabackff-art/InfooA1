@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://rjiyfdllgmwbrcdpwydd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fPO3MmJEPo-uww8NnP1BSA_gVxm1ojd";
-const TUJUAN_URL = "https://infoa1bray.blogspot.com/?m=1";
+const DASHBOARD_URL = "./dashboard.html";
 
 function getDeviceId() {
   const storageKey = "token_device_id";
@@ -73,7 +73,11 @@ async function klaimDanValidasiToken(kodeInput) {
 
   // Kunci universal melewati pengecekan batas waktu dan penguncian 1 perangkat
   if (isUniversal) {
-    return { valid: true };
+    return {
+      valid: true,
+      expiredAt: "UNIVERSAL",
+      typeKunci: row.type_kunci || "Universal",
+    };
   }
 
   const sekarang = Date.now();
@@ -113,7 +117,11 @@ async function klaimDanValidasiToken(kodeInput) {
       throw new Error("Failed to lock key to this device (check UPDATE policy in Supabase RLS).");
     }
 
-    return { valid: true };
+    return {
+      valid: true,
+      expiredAt: expiredBaru,
+      typeKunci: row.type_kunci || "Reguler",
+    };
   }
 
   // Jika sudah pernah dikunci -> wajib sama dengan perangkat saat ini
@@ -121,7 +129,11 @@ async function klaimDanValidasiToken(kodeInput) {
     return { valid: false, alasan: "Key sudah digunakan di perangkat lain!" };
   }
 
-  return { valid: true };
+  return {
+    valid: true,
+    expiredAt: row.expired_at,
+    typeKunci: row.type_kunci || "Reguler",
+  };
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -147,9 +159,14 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const hasil = await klaimDanValidasiToken(kode);
       if (hasil.valid) {
-        setStatus("Valid key! retrieving data", "success");
+        // Simpan info key ke localStorage untuk dibaca di dashboard.html
+        localStorage.setItem("user_key", kode);
+        localStorage.setItem("key_expires_at", hasil.expiredAt || "");
+        localStorage.setItem("key_type", hasil.typeKunci || "");
+
+        setStatus("Valid key! Redirecting to dashboard...", "success");
         setTimeout(() => {
-          window.location.href = TUJUAN_URL;
+          window.location.href = DASHBOARD_URL;
         }, 500);
       } else {
         setStatus(hasil.alasan || "Invalid key!", "error");
@@ -161,4 +178,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
-        
