@@ -104,18 +104,25 @@
       timerInterval = setInterval(updateTimer, 1000);
     }
 
-    // Ambil data terbaru langsung dari Supabase setiap kali dashboard dibuka
+    // Ambil data LANGSUNG dari Supabase (tanpa fallback ke localStorage)
     async function sinkronDariDatabase() {
+      // Kosongkan dulu biar kelihatan proses loading dari database
+      daysEl.textContent = "..";
+      hoursEl.textContent = "..";
+      minutesEl.textContent = "..";
+      secondsEl.textContent = "..";
+
       try {
-        const endpoint = `${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(savedKey)}&select=aktif,type_kunci,expired_at`;
+        const endpoint = `${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(savedKey)}&select=aktif,type_kunci,expired_at&_t=${Date.now()}`;
         const res = await fetch(endpoint, {
+          cache: "no-store",
           headers: {
             apikey: SUPABASE_KEY,
             Authorization: `Bearer ${SUPABASE_KEY}`,
           },
         });
 
-        if (!res.ok) throw new Error("Gagal mengambil data");
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const rows = await res.json();
 
         if (!Array.isArray(rows) || rows.length === 0) {
@@ -125,7 +132,7 @@
 
         const row = rows[0];
         if (row.aktif !== true) {
-          setExpiredUI("Key sudah dinonaktifkan.");
+          setExpiredUI("Key sudah dinonaktifkan di database.");
           return;
         }
 
@@ -133,20 +140,19 @@
         const isUniversal = tipe === "universal" || tipe === "permanen";
 
         if (isUniversal) {
-          localStorage.setItem("key_expires_at", "UNIVERSAL");
           jalankanTimer("UNIVERSAL");
         } else {
-          localStorage.setItem("key_expires_at", row.expired_at || "");
           jalankanTimer(row.expired_at);
         }
       } catch (err) {
-        // Jika offline/gagal fetch, pakai data terakhir di localStorage
-        jalankanTimer(localStorage.getItem("key_expires_at"));
+        // Kalau gagal konek ke database, langsung kasih tau (jangan pakai timer lokal)
+        setExpiredUI("Gagal sinkron database: " + err.message);
       }
     }
 
-    // Tampilkan data sementara sambil mengambil data terbaru dari Supabase
-    jalankanTimer(localStorage.getItem("key_expires_at"));
+    // Jalankan saat pertama buka
     sinkronDariDatabase();
-  </script>
 
+    // Auto cek ulang ke database tiap 30 detik (opsional, biar real-time walau ga di-refresh)
+    setInterval(sinkronDariDatabase, 30000);
+  </script>
