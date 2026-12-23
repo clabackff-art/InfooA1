@@ -1,3 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFO A1 - Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #08080c;
+      background-image: radial-gradient(#1b1b26 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      margin: auto 0;
+      text-align: center;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 4px 12px;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: #4ade80;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #4ade80;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid #2b2b3d;
+      color: #8b8b9e;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 5px 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: 0.2s;
+    }
+
+    .btn-logout:hover {
+      border-color: #e05252;
+      color: #e05252;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      text-align: left;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #6b6b7b;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+      text-align: left;
+    }
+
+    .field-group {
+      position: relative;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .floating-label {
+      position: absolute;
+      top: -7px;
+      left: 14px;
+      z-index: 3;
+      background-color: #08080c;
+      padding: 0 8px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: #a855f7;
+      text-transform: uppercase;
+    }
+
+    .chamfer-border {
+      background: #2b2b3d;
+      padding: 1.5px;
+      clip-path: polygon(
+        0 0,
+        calc(100% - 14px) 0,
+        100% 14px,
+        100% 100%,
+        14px 100%,
+        0 calc(100% - 14px)
+      );
+    }
+
+    .chamfer-border.expired {
+      background: #c23b3b;
+    }
+
+    .panel-inner {
+      background: #0e0e15;
+      padding: 24px 18px;
+      text-align: center;
+      clip-path: polygon(
+        0 0,
+        calc(100% - 13px) 0,
+        100% 13px,
+        100% 100%,
+        13px 100%,
+        0 calc(100% - 13px)
+      );
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .time-box {
+      background: #161622;
+      border: 1px solid #232336;
+      padding: 12px 4px;
+    }
+
+    .time-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 1px;
+    }
+
+    .time-label {
+      font-size: 9px;
+      color: #6b6b7b;
+      letter-spacing: 1px;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    .permanent-text {
+      display: none;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #4ade80;
+      padding: 10px 0;
+    }
+
+    .key-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0e0e15;
+      border: 1px solid #2b2b3d;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 11px;
+    }
+
+    .key-info span:first-child {
+      color: #6b6b7b;
+      letter-spacing: 1px;
+    }
+
+    .key-info span:last-child {
+      color: #938ef2;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+    }
+
+    .btn-next {
+      width: 100%;
+      background: #8b5cf6;
+      border: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 16px;
+      cursor: pointer;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+      clip-path: polygon(
+        0 0,
+        calc(100% - 12px) 0,
+        100% 12px,
+        100% 100%,
+        12px 100%,
+        0 calc(100% - 12px)
+      );
+      transition: 0.2s;
+    }
+
+    .btn-next:hover {
+      background: #7c3aed;
+    }
+
+    .btn-next.disabled {
+      background: #1a1a27;
+      color: #5b5b70;
+      pointer-events: none;
+    }
+
+    .expired-msg {
+      display: none;
+      color: #e05252;
+      font-size: 11px;
+      margin-top: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .bottom-action {
+      padding-top: 20px;
+      text-align: center;
+    }
+
+    .btn-bottom {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 6px 16px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header-row">
+      <div class="badge" id="statusBadge">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">ACTIVE</span>
+      </div>
+      <button type="button" class="btn-logout" id="btnLogout">KELUAR</button>
+    </div>
+
+    <h1>DASHBOARD</h1>
+    <p class="subtitle">Key Status & Access</p>
+
+    <div class="key-info">
+      <span>ACTIVE KEY</span>
+      <span id="displayKey">••••••••</span>
+    </div>
+
+    <div class="field-group" style="margin-top: 22px;">
+      <span class="floating-label">SISA WAKTU</span>
+      <div class="chamfer-border" id="timerBorder">
+        <div class="panel-inner">
+          <div class="countdown-grid" id="countdownGrid">
+            <div class="time-box">
+              <div class="time-value" id="days">..</div>
+              <div class="time-label">Hari</div>
+            </div>
+            <div class="time-box">
+              <div class="time-value" id="hours">..</div>
+              <div class="time-label">Jam</div>
+            </div>
+            <div class="time-box">
+              <div class="time-value" id="minutes">..</div>
+              <div class="time-label">Menit</div>
+            </div>
+            <div class="time-box">
+              <div class="time-value" id="seconds">..</div>
+              <div class="time-label">Detik</div>
+            </div>
+          </div>
+          <div class="permanent-text" id="permanentText">PERMANEN / UNLIMITED</div>
+          <p class="expired-msg" id="expiredMsg">Masa aktif key sudah habis. Silakan ambil key baru.</p>
+        </div>
+      </div>
+    </div>
+
+    <a href="https://infoa1bray.blogspot.com/?m=1" id="btnNext" class="btn-next">
+      <span>BUKA PANEL</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    </a>
+  </main>
+
+  <div class="bottom-action">
+    <a
+      href="https://whatsapp.com/channel/0029Vb8g5Li4o7qSpSYOmX0X"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-bottom"
+    >
+      Saluran
+    </a>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://rjiyfdllgmwbrcdpwydd.supabase.co";
     const SUPABASE_KEY = "sb_publishable_fPO3MmJEPo-uww8NnP1BSA_gVxm1ojd";
@@ -7,7 +354,6 @@
       window.location.href = "./index.html";
     }
 
-    // Sensor sebagian key biar rapi
     if (savedKey) {
       const masked = savedKey.length > 6
         ? savedKey.slice(0, 4) + "••••" + savedKey.slice(-2)
@@ -15,7 +361,6 @@
       document.getElementById("displayKey").textContent = masked;
     }
 
-    // Tombol Keluar
     document.getElementById("btnLogout").addEventListener("click", () => {
       localStorage.removeItem("user_key");
       localStorage.removeItem("key_expires_at");
@@ -104,14 +449,7 @@
       timerInterval = setInterval(updateTimer, 1000);
     }
 
-    // Ambil data LANGSUNG dari Supabase (tanpa fallback ke localStorage)
     async function sinkronDariDatabase() {
-      // Kosongkan dulu biar kelihatan proses loading dari database
-      daysEl.textContent = "..";
-      hoursEl.textContent = "..";
-      minutesEl.textContent = "..";
-      secondsEl.textContent = "..";
-
       try {
         const endpoint = `${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(savedKey)}&select=aktif,type_kunci,expired_at&_t=${Date.now()}`;
         const res = await fetch(endpoint, {
@@ -145,14 +483,12 @@
           jalankanTimer(row.expired_at);
         }
       } catch (err) {
-        // Kalau gagal konek ke database, langsung kasih tau (jangan pakai timer lokal)
         setExpiredUI("Gagal sinkron database: " + err.message);
       }
     }
 
-    // Jalankan saat pertama buka
     sinkronDariDatabase();
-
-    // Auto cek ulang ke database tiap 30 detik (opsional, biar real-time walau ga di-refresh)
     setInterval(sinkronDariDatabase, 30000);
   </script>
+</body>
+</html>
