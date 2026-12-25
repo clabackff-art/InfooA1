@@ -9,238 +9,449 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'JetBrains Mono', monospace; }
     body {
       min-height: 100vh;
-      background-color: #08080c;
-      background-image: radial-gradient(#1b1b26 1px, transparent 1px);
+      background-color: #06060b;
+      background-image: radial-gradient(#1a1829 1px, transparent 1px);
       background-size: 16px 16px;
       color: #ffffff;
-      padding: 20px 16px 90px;
+      padding: 16px 14px 92px;
     }
-    .wrap { max-width: 480px; margin: 0 auto; }
+    .wrap { max-width: 440px; margin: 0 auto; }
+
+    /* Topbar */
     .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #0e0e15; border: 1px solid #242436; padding: 12px 14px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 1.5px; font-size: 13px; }
-    .badge-a1 { background: #8b5cf6; color: #fff; padding: 4px 8px; font-size: 11px; font-weight: 700; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-box {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      border: 1px solid #a78bfa;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; letter-spacing: 1px;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 2px; line-height: 1.1; }
+    .brand-sub { font-size: 9px; color: #8f8ba8; letter-spacing: 1.5px; }
+
+    .top-controls { display: flex; align-items: center; gap: 6px; }
+    .ctrl-btn {
+      background: #0d0d16; border: 1px solid #28263d; color: #e2e8f0;
+      width: 36px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+    .ctrl-btn:hover { border-color: #8b5cf6; color: #c4b5fd; }
     .status-pill {
-      font-size: 11px; padding: 4px 10px; border: 1px solid #16a34a; color: #4ade80;
-      background: rgba(22,163,74,0.12); letter-spacing: 1px;
+      font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 0 10px; height: 34px;
+      display: inline-flex; align-items: center;
+      border: 1px solid rgba(34,197,94,0.45); color: #4ade80; background: rgba(22,163,74,0.12);
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
     }
-    .status-pill.err { border-color: #ef4444; color: #f87171; background: rgba(239,68,68,0.12); }
+    .status-pill.err { border-color: rgba(239,68,68,0.5); color: #f87171; background: rgba(239,68,68,0.14); }
+
     .dbg-banner {
-      display: none; background: #2c1116; border: 1px solid #ef4444; color: #fca5a5;
-      padding: 10px 12px; font-size: 11px; margin-bottom: 14px; word-break: break-word;
+      display: none; background: #291016; border: 1px solid #ef4444; color: #fca5a5;
+      padding: 10px 12px; font-size: 11px; margin-bottom: 12px; word-break: break-word;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
     }
     .dbg-banner.show { display: block; }
+
+    /* Chamfer Cards */
     .card {
-      background: #0e0e15; border: 1px solid #242436; padding: 16px; margin-bottom: 14px;
+      background: #0c0c14; border: 1px solid #232136; padding: 16px; margin-bottom: 12px;
       clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     }
-    .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #8b8b9e; letter-spacing: 1.5px; margin-bottom: 12px; }
-    .btn-sync { background: transparent; border: none; color: #a78bfa; font-size: 11px; cursor: pointer; letter-spacing: 1px; }
-    .timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin-bottom: 10px; }
-    .t-box { background: #08080c; border: 1px solid #1f1f2e; padding: 10px 4px; }
-    .t-val { font-size: 18px; font-weight: 700; color: #fff; }
-    .t-lbl { font-size: 10px; color: #6b6b7b; margin-top: 2px; }
-    .progress-track { height: 8px; background: #161622; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #a855f7); transition: width 0.4s ease; }
-    .key-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid #1f1f2e; padding-bottom: 10px; }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10px; color: #8c88a6; letter-spacing: 1.8px; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .btn-sync {
+      background: transparent; border: none; color: #8c88a6; font-size: 10px;
+      letter-spacing: 1.2px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-sync:hover { color: #c4b5fd; }
+
+    /* Timer */
+    .timer-line { font-size: 32px; font-weight: 700; letter-spacing: 1px; margin-bottom: 14px; color: #fff; }
+    .timer-line small { font-size: 14px; font-weight: 600; color: #9ca3af; margin-right: 8px; }
+    .seg-bar { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; height: 14px; }
+    .seg { background: #181726; transform: skewX(-22deg); }
+    .seg.on { background: linear-gradient(180deg, #b58cff, #7c3aed); box-shadow: 0 0 8px rgba(139,92,246,0.45); }
+    .seg.exp { background: #ef4444; }
+
+    /* Key Box */
+    .key-box {
+      display: flex; align-items: center; gap: 8px;
+      background: #090910; border: 1px solid #222035; padding: 10px 12px;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
     .key-text { flex: 1; font-size: 14px; letter-spacing: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .btn-sm {
-      background: #181826; border: 1px solid #2d2d45; color: #c4b5fd;
-      padding: 7px 11px; font-size: 11px; cursor: pointer; letter-spacing: 1px;
+    .icon-btn {
+      background: #141322; border: 1px solid #2b2842; color: #b8b4d0;
+      width: 36px; height: 34px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11px; }
-    .meta-lbl { color: #6b6b7b; font-size: 10px; margin-bottom: 3px; }
-    .meta-val { color: #fff; font-weight: 600; word-break: break-word; }
-    .browser-box { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
-    .shield {
-      width: 48px; height: 48px; background: rgba(139,92,246,0.16); border: 1px solid #7c3aed;
-      display: flex; align-items: center; justify-content: center; color: #c4b5fd; font-weight: 700; flex-shrink: 0;
+    .btn-copy {
+      background: #1c1733; border: 1px solid #4c358a; color: #c4b5fd;
+      height: 34px; padding: 0 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
     }
-    .btn-primary {
-      width: 100%; background: #8b5cf6; color: #fff; border: none; padding: 14px;
-      font-size: 13px; font-weight: 700; letter-spacing: 2px; cursor: pointer;
+
+    /* 3-Column Info Grid */
+    .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .meta-box {
+      background: #0c0c14; border: 1px solid #232136; padding: 12px 10px; text-align: center;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
     }
-    .hint { font-size: 11px; color: #8b8b9e; text-align: center; margin-top: 10px; line-height: 1.5; }
-    .panel-view { display: none; }
-    .panel-view.active { display: block; }
-    .info-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1a1a28; font-size: 12px; }
-    .btn-danger { width: 100%; background: #3b1219; border: 1px solid #ef4444; color: #fca5a5; padding: 12px; font-size: 12px; cursor: pointer; margin-top: 12px; }
+    .meta-lbl { font-size: 9px; color: #7e7a99; letter-spacing: 1.5px; margin-bottom: 6px; text-transform: uppercase; }
+    .meta-val { font-size: 12px; font-weight: 700; color: #fff; word-break: break-word; }
+
+    /* Browser / Config Card */
+    .browser-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .browser-icon {
+      width: 52px; height: 52px; background: #151424; border: 1px solid #302c4d;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: #c4b5fd; flex-shrink: 0;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .browser-title { font-size: 15px; font-weight: 700; }
+    .browser-sub { font-size: 11px; color: #8c88a6; margin-top: 2px; }
+    .btn-launch {
+      width: 100%; background: linear-gradient(90deg, #7c3aed, #9d6bff); color: #fff; border: none;
+      padding: 15px; font-size: 14px; font-weight: 700; letter-spacing: 1.5px; cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+    .btn-launch.disabled { background: #1d1c2b; color: #6e6c85; pointer-events: none; }
+    .card-foot { font-size: 10px; color: #7e7a99; text-align: center; margin-top: 10px; line-height: 1.5; }
+
+    /* Dual Bottom Actions */
+    .sub-label { font-size: 9px; letter-spacing: 1.8px; color: #7e7a99; text-align: center; text-transform: uppercase; margin: 14px 0 8px; }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-alt {
+      background: #0d0d16; border: 1px solid #26243b; color: #e2e8f0; text-decoration: none;
+      padding: 13px 10px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+
+    /* Platform Modal (garis tiga pojok atas) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 4, 9, 0.82); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 380px; background: #0c0c14; border: 1px solid #6d28d9; padding: 18px;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .modal-title { font-size: 15px; font-weight: 700; }
+    .modal-close {
+      background: #151424; border: 1px solid #2e2b47; color: #cbd5e1;
+      width: 28px; height: 28px; font-size: 14px; cursor: pointer;
+    }
+    .modal-sub { font-size: 11px; color: #8c88a6; margin-bottom: 14px; line-height: 1.45; }
+    .plat-choice {
+      width: 100%; background: #121120; border: 1px solid #2a2742; color: #fff;
+      padding: 13px 14px; text-align: left; cursor: pointer; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .plat-choice.active { border-color: #a855f7; background: #1c1733; color: #d8b4fe; }
+    .plat-tag { font-size: 9px; color: #a78bfa; letter-spacing: 1px; }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+    .info-row { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #1b192b; font-size: 12px; }
+    .btn-logout {
+      width: 100%; background: #2c1118; border: 1px solid #ef4444; color: #fca5a5;
+      padding: 13px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 14px;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+
+    /* Bottom Nav */
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; background: #0b0b12; border-top: 1px solid #222233;
-      display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0; z-index: 20;
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(9,9,15,0.96); border-top: 1px solid #222036; backdrop-filter: blur(8px);
+      display: flex; justify-content: center; z-index: 30;
     }
-    .nav-btn { background: none; border: none; color: #6b6b7b; font-size: 11px; cursor: pointer; padding: 4px; }
-    .nav-btn.active { color: #a78bfa; font-weight: 700; }
+    .nav-inner { width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .nav-btn {
+      background: none; border: none; border-top: 2px solid transparent; color: #6e6b85;
+      padding: 10px 4px; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .nav-btn.active { color: #b58cff; border-top-color: #8b5cf6; font-weight: 700; }
+
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: #171429; border: 1px solid #8b5cf6; color: #fff; font-size: 11px;
+      padding: 8px 14px; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 95;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand">
-        <span class="badge-a1">A1</span>
-        <span>INFO A1</span>
+  <div id="toast" class="toast">Tersalin!</div>
+
+  <!-- MODAL GANTI PLATFORM (GARIS TIGA POJOK ATAS) -->
+  <div id="platformModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="platModalTitle">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div id="platModalTitle" class="modal-title">Ganti Platform</div>
+        <button id="btnCloseModal" class="modal-close" type="button" aria-label="Tutup">×</button>
       </div>
-      <div id="statusBadge" class="status-pill">ACTIVE</div>
+      <div class="modal-sub">Pilih exam browser untuk menyesuaikan tombol akses ujian.</div>
+
+      <button class="plat-choice" data-platform="android" type="button">
+        <span>Android (CEB)</span>
+        <span class="plat-tag" id="tagAndroid">PILIH</span>
+      </button>
+      <button class="plat-choice" data-platform="iphone" type="button">
+        <span>iOS / iPhone (SEB)</span>
+        <span class="plat-tag" id="tagIphone">PILIH</span>
+      </button>
     </div>
+  </div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-box">A1</div>
+        <div>
+          <div class="brand-title">INFO A1</div>
+          <div class="brand-sub">ACCESS PANEL</div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <div id="statusBadge" class="status-pill">ACTIVE</div>
+        <button id="btnMenuTop" class="ctrl-btn" type="button" title="Ganti Platform" aria-label="Ganti Platform">☰</button>
+      </div>
+    </header>
 
     <div id="dbgBanner" class="dbg-banner"></div>
 
-    <section id="viewHome" class="panel-view active">
-      <div class="card">
+    <!-- HOME VIEW -->
+    <main id="viewHome" class="view active">
+      <section class="card">
         <div class="card-head">
-          <span>SISA WAKTU</span>
-          <button id="btnSync" class="btn-sync" type="button">SINKRON</button>
+          <span>TIME LEFT</span>
+          <button id="btnSync" class="btn-sync" type="button">REFRESH ↻</button>
         </div>
-        <div class="timer-grid">
-          <div class="t-box"><div id="tDays" class="t-val">00</div><div class="t-lbl">HARI</div></div>
-          <div class="t-box"><div id="tHours" class="t-val">00</div><div class="t-lbl">JAM</div></div>
-          <div class="t-box"><div id="tMins" class="t-val">00</div><div class="t-lbl">MENIT</div></div>
-          <div class="t-box"><div id="tSecs" class="t-val">00</div><div class="t-lbl">DETIK</div></div>
-        </div>
-        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
-      </div>
+        <div id="timerLine" class="timer-line">00<small>D</small> 00<small>H</small> 00<small>M</small></div>
+        <div id="segBar" class="seg-bar"></div>
+      </section>
 
-      <div class="card">
-        <div class="card-head"><span>ACTIVE KEY</span></div>
-        <div class="key-row">
-          <div id="keyDisplay" class="key-text">••••••••••••</div>
-          <button id="btnToggleKey" class="btn-sm" type="button">LIHAT</button>
-          <button id="btnCopyKey" class="btn-sm" type="button">SALIN</button>
+      <section class="card">
+        <div class="card-head"><span>KEY</span></div>
+        <div class="key-box">
+          <div id="keyText" class="key-text">***********</div>
+          <button id="btnToggleKey" class="icon-btn" type="button" title="Lihat/Sembunyikan">👁</button>
+          <button id="btnCopyKey" class="btn-copy" type="button">COPY</button>
         </div>
-        <div class="meta-grid">
-          <div><div class="meta-lbl">TIPE</div><div id="infoType" class="meta-val">-</div></div>
-          <div><div class="meta-lbl">EXPIRED</div><div id="infoExpired" class="meta-val">-</div></div>
-          <div><div class="meta-lbl">DEVICE</div><div id="infoDevice" class="meta-val">-</div></div>
-        </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <div class="browser-box">
-          <div class="shield">CEB</div>
+      <section class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-lbl">TYPE</div>
+          <div id="infoType" class="meta-val">-</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-lbl">EXPIRES</div>
+          <div id="infoExpired" class="meta-val">-</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-lbl">DEVICE</div>
+          <div id="infoDevice" class="meta-val">-</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="browser-head">
+          <div id="browserBadge" class="browser-icon">CEB</div>
           <div>
-            <div style="font-weight:700;font-size:13px;">CEB - CBT Exam Browser</div>
-            <div style="font-size:11px;color:#8b8b9e;margin-top:3px;">Platform aktif: Android (CEB)</div>
+            <div id="browserTitle" class="browser-title">CBT Exam Browser</div>
+            <div id="browserSub" class="browser-sub">Required to connect</div>
           </div>
         </div>
-        <button id="btnLaunch" class="btn-primary" type="button">ANDROID</button>
-        <div class="hint">Pastikan aplikasi CEB sudah terpasang &amp; status key ACTIVE.</div>
+        <button id="btnLaunch" class="btn-launch" type="button">Install Config</button>
+        <div id="launchNote" class="card-foot">Opens exam client and applies your active session.</div>
+      </section>
+
+      <div class="sub-label">Need Help / Updates?</div>
+      <div class="dual-grid">
+        <a class="btn-alt" href="https://whatsapp.com/channel/0029Vb8g5Li4o7qSpSYOmX0X" target="_blank" rel="noopener noreferrer">Channel WA</a>
+        <button id="btnCheckStatus" class="btn-alt" type="button">Check Status</button>
+      </div>
+    </main>
+
+    <!-- FEATURES / PANEL VIEW -->
+    <section id="viewPanel" class="view">
+      <div class="card">
+        <div class="card-head"><span>SESSION DETAILS</span></div>
+        <div class="info-row"><span>Key</span><strong id="panelKey">-</strong></div>
+        <div class="info-row"><span>Type</span><strong id="panelType">-</strong></div>
+        <div class="info-row"><span>Active</span><strong id="panelActive">-</strong></div>
+        <div class="info-row"><span>Expires</span><strong id="panelExp">-</strong></div>
+        <div class="info-row"><span>Device ID</span><strong id="panelDev">-</strong></div>
       </div>
     </section>
 
-    <section id="viewPanel" class="panel-view">
+    <!-- ACCOUNT VIEW -->
+    <section id="viewAkun" class="view">
       <div class="card">
-        <div class="card-head"><span>PANEL STATUS</span></div>
-        <div class="info-line"><span>Key</span><strong id="panelKey">-</strong></div>
-        <div class="info-line"><span>Tipe</span><strong id="panelType">-</strong></div>
-        <div class="info-line"><span>Aktif</span><strong id="panelActive">-</strong></div>
-        <div class="info-line"><span>Expired</span><strong id="panelExp">-</strong></div>
-        <div class="info-line"><span>Device ID</span><strong id="panelDev">-</strong></div>
-      </div>
-    </section>
-
-    <section id="viewAkun" class="panel-view">
-      <div class="card">
-        <div class="card-head"><span>AKUN &amp; SESI</span></div>
-        <div class="info-line"><span>Local Key</span><strong id="akunKey">-</strong></div>
-        <div class="info-line"><span>Device ID</span><strong id="akunDev">-</strong></div>
-        <button id="btnLogout" class="btn-danger" type="button">HAPUS SESI &amp; KELUAR</button>
+        <div class="card-head"><span>ACCOUNT</span></div>
+        <div class="info-row"><span>Saved Key</span><strong id="akunKey">-</strong></div>
+        <div class="info-row"><span>Device ID</span><strong id="akunDev">-</strong></div>
+        <button id="btnLogout" class="btn-logout" type="button">Log out</button>
       </div>
     </section>
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="viewHome" type="button">Home</button>
-    <button class="nav-btn" data-target="viewPanel" type="button">Panel</button>
-    <button class="nav-btn" data-target="viewAkun" type="button">Akun</button>
+    <div class="nav-inner">
+      <button class="nav-btn active" data-target="viewHome" type="button">Home</button>
+      <button class="nav-btn" data-target="viewPanel" type="button">Features</button>
+      <button class="nav-btn" data-target="viewAkun" type="button">Account</button>
+    </div>
   </nav>
 
   <script>
     const SUPABASE_URL = "https://rjiyfdllgmwbrcdpwydd.supabase.co";
     const SUPABASE_KEY = "sb_publishable_fPO3MmJEPo-uww8NnP1BSA_gVxm1ojd";
     const LOGIN_URL = "./index.html";
+    const ANDROID_URL = "intent://clabackff-art.github.io/InfooA1/ebc-tes.cbt";
+    const IPHONE_URL = "sebs://clabackff-art.github.io/InfooA1/iphone.seb";
+
+    const SEG_COUNT = 24;
+    const segBarEl = document.getElementById("segBar");
+    for (let i = 0; i < SEG_COUNT; i++) {
+      const s = document.createElement("div");
+      s.className = "seg";
+      segBarEl.appendChild(s);
+    }
+    const segEls = Array.from(segBarEl.querySelectorAll(".seg"));
 
     let keyVisible = false;
     let currentKey = "";
     let timerInterval = null;
+    let isExpiredState = false;
+    let kickedToLogin = false;
+    let currentPlatform = localStorage.getItem("selected_platform") || "android";
+
+    const toastEl = document.getElementById("toast");
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
 
     const dbgBanner = document.getElementById("dbgBanner");
     function showDbg(msg) {
-      if (!msg) {
-        dbgBanner.textContent = "";
-        dbgBanner.classList.remove("show");
-        return;
-      }
+      if (!msg) { dbgBanner.textContent = ""; dbgBanner.classList.remove("show"); return; }
       dbgBanner.textContent = msg;
       dbgBanner.classList.add("show");
     }
 
-    function getActiveKey() {
-      return (localStorage.getItem("user_key") || "").trim();
+    function kickToLogin() {
+      if (kickedToLogin) return;
+      kickedToLogin = true;
+      if (timerInterval) clearInterval(timerInterval);
+      localStorage.removeItem("user_key");
+      localStorage.removeItem("key_expires_at");
+      localStorage.removeItem("key_type");
+      window.location.replace(LOGIN_URL);
     }
 
-    function getDeviceId() {
-      return (localStorage.getItem("token_device_id") || "-").trim();
-    }
+    function getActiveKey() { return (localStorage.getItem("user_key") || "").trim(); }
+    function getDeviceId() { return (localStorage.getItem("token_device_id") || "-").trim(); }
 
     function renderKeyText() {
-      const el = document.getElementById("keyDisplay");
-      if (!currentKey) {
-        el.textContent = "-";
-        return;
-      }
-      el.textContent = keyVisible ? currentKey : "•".repeat(Math.min(currentKey.length, 12));
+      const el = document.getElementById("keyText");
+      if (!currentKey) { el.textContent = "-"; return; }
+      el.textContent = keyVisible ? currentKey : "*".repeat(Math.min(Math.max(currentKey.length, 8), 14));
     }
 
     function formatDate(isoStr) {
       if (!isoStr) return "-";
-      if (String(isoStr).toUpperCase() === "UNIVERSAL") return "UNIVERSAL";
+      if (String(isoStr).toUpperCase() === "UNIVERSAL") return "UNLIMITED";
       const d = new Date(isoStr);
       if (Number.isNaN(d.getTime())) return String(isoStr);
-      return d.toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+      return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function setSegments(ratio, expired) {
+      const activeCount = expired ? 3 : Math.max(1, Math.round(ratio * SEG_COUNT));
+      segEls.forEach((el, idx) => {
+        el.classList.remove("on", "exp");
+        if (expired && idx < activeCount) el.classList.add("exp");
+        else if (!expired && idx < activeCount) el.classList.add("on");
+      });
+    }
+
+    function applyPlatformUI() {
+      localStorage.setItem("selected_platform", currentPlatform);
+      const badge = document.getElementById("browserBadge");
+      const title = document.getElementById("browserTitle");
+      const sub = document.getElementById("browserSub");
+      const btn = document.getElementById("btnLaunch");
+
+      if (currentPlatform === "iphone") {
+        badge.textContent = "SEB";
+        title.textContent = "Safe Exam Browser";
+        sub.textContent = "iOS / iPhone (.seb)";
+      } else {
+        currentPlatform = "android";
+        badge.textContent = "CEB";
+        title.textContent = "CBT Exam Browser";
+        sub.textContent = "Required to connect";
+      }
+
+      document.querySelectorAll(".plat-choice").forEach(choice => {
+        const isSel = choice.dataset.platform === currentPlatform;
+        choice.classList.toggle("active", isSel);
+        const tag = choice.querySelector(".plat-tag");
+        if (tag) tag.textContent = isSel ? "AKTIF" : "PILIH";
+      });
+
+      btn.classList.toggle("disabled", isExpiredState);
     }
 
     function startCountdown(expiredAt, dipakaiAt) {
       if (timerInterval) clearInterval(timerInterval);
-      const dEl = document.getElementById("tDays");
-      const hEl = document.getElementById("tHours");
-      const mEl = document.getElementById("tMins");
-      const sEl = document.getElementById("tSecs");
-      const barEl = document.getElementById("progressBar");
+      const timerLine = document.getElementById("timerLine");
+      const badge = document.getElementById("statusBadge");
 
       if (!expiredAt || String(expiredAt).toUpperCase() === "UNIVERSAL") {
-        dEl.textContent = "∞"; hEl.textContent = "∞"; mEl.textContent = "∞"; sEl.textContent = "∞";
-        barEl.style.width = "100%";
+        isExpiredState = false;
+        timerLine.innerHTML = "UNLIMITED";
+        setSegments(1, false);
+        applyPlatformUI();
         return;
       }
 
       const expMs = new Date(expiredAt).getTime();
       const startMs = dipakaiAt ? new Date(dipakaiAt).getTime() : Date.now() - 86400000;
-      const totalSpan = Math.max(expMs - startMs, 1);
+      const span = Math.max(expMs - startMs, 1);
 
       const tick = () => {
         const diff = expMs - Date.now();
         if (Number.isNaN(expMs) || diff <= 0) {
-          dEl.textContent = "00"; hEl.textContent = "00"; mEl.textContent = "00"; sEl.textContent = "00";
-          barEl.style.width = "0%";
-          const badge = document.getElementById("statusBadge");
+          isExpiredState = true;
+          timerLine.innerHTML = `00<small>D</small> 00<small>H</small> 00<small>M</small>`;
+          setSegments(0, true);
           badge.textContent = "EXPIRED";
           badge.classList.add("err");
+          kickToLogin();
           return;
         }
-        const days = Math.floor(diff / 86400000);
-        const hours = Math.floor((diff % 86400000) / 3600000);
-        const mins = Math.floor((diff % 3600000) / 60000);
-        const secs = Math.floor((diff % 60000) / 1000);
-
-        dEl.textContent = String(days).padStart(2, "0");
-        hEl.textContent = String(hours).padStart(2, "0");
-        mEl.textContent = String(mins).padStart(2, "0");
-        sEl.textContent = String(secs).padStart(2, "0");
-
-        const pct = Math.max(0, Math.min(100, (diff / totalSpan) * 100));
-        barEl.style.width = pct.toFixed(1) + "%";
+        isExpiredState = false;
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        timerLine.innerHTML = `${String(d).padStart(2,"0")}<small>D</small> ${String(h).padStart(2,"0")}<small>H</small> ${String(m).padStart(2,"0")}<small>M</small>`;
+        setSegments(Math.min(1, diff / span), false);
+        applyPlatformUI();
       };
 
       tick();
@@ -250,7 +461,6 @@
     async function sinkronDariDatabase() {
       currentKey = getActiveKey();
       const localDev = getDeviceId();
-
       document.getElementById("akunKey").textContent = currentKey || "-";
       document.getElementById("akunDev").textContent = localDev;
       document.getElementById("panelKey").textContent = currentKey || "-";
@@ -258,47 +468,40 @@
       renderKeyText();
 
       if (!currentKey) {
-        showDbg("LS KOSONG: user_key tidak ada. Login ulang lewat index.html.");
-        document.getElementById("infoType").textContent = "-";
-        document.getElementById("infoExpired").textContent = "-";
-        document.getElementById("infoDevice").textContent = "0/1";
+        kickToLogin();
         return;
       }
 
       const endpoint = `${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(currentKey)}&select=*`;
       try {
         const res = await fetch(endpoint, {
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-          },
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
         });
-        if (!res.ok) {
-          const txt = await res.text();
-          showDbg(`HTTP ${res.status}: ${txt || "Gagal baca kunci_akses"}`);
-          return;
-        }
+        if (!res.ok) { showDbg(`HTTP ${res.status}: gagal baca kunci_akses`); return; }
         const rows = await res.json();
         if (!Array.isArray(rows) || rows.length === 0) {
-          showDbg(`KEY NOT FOUND di Supabase: ${currentKey}`);
+          kickToLogin();
           return;
         }
 
         const row = rows[0];
-        const tipe = row.type_kunci || localStorage.getItem("key_type") || "Reguler";
+        const tipe = row.type_kunci || localStorage.getItem("key_type") || "REGULAR";
         const expAt = row.expired_at || localStorage.getItem("key_expires_at") || "";
         const isActive = row.aktif === true;
-        const devBound = row.device_id ? "1/1" : "0/1";
 
-        showDbg(isActive ? "" : "Key non-aktif (aktif = false) di database.");
+        if (!isActive) {
+          kickToLogin();
+          return;
+        }
 
+        showDbg("");
         const badge = document.getElementById("statusBadge");
-        badge.textContent = isActive ? "ACTIVE" : "INACTIVE";
-        badge.classList.toggle("err", !isActive);
+        badge.textContent = "ACTIVE";
+        badge.classList.remove("err");
 
-        document.getElementById("infoType").textContent = tipe;
+        document.getElementById("infoType").textContent = String(tipe).toUpperCase();
         document.getElementById("infoExpired").textContent = formatDate(expAt);
-        document.getElementById("infoDevice").textContent = devBound;
+        document.getElementById("infoDevice").textContent = row.device_id ? "1/1" : "0/1";
 
         document.getElementById("panelType").textContent = tipe;
         document.getElementById("panelActive").textContent = String(isActive);
@@ -311,40 +514,61 @@
       }
     }
 
-    document.getElementById("btnSync").addEventListener("click", sinkronDariDatabase);
+    // Modal garis tiga di pojok atas
+    const platformModalEl = document.getElementById("platformModal");
+    function openPlatformModal() {
+      applyPlatformUI();
+      platformModalEl.classList.add("show");
+    }
+    function closePlatformModal() {
+      platformModalEl.classList.remove("show");
+    }
+
+    document.getElementById("btnMenuTop").addEventListener("click", openPlatformModal);
+    document.getElementById("btnCloseModal").addEventListener("click", closePlatformModal);
+    platformModalEl.addEventListener("click", (e) => {
+      if (e.target === platformModalEl) closePlatformModal();
+    });
+
+    document.querySelectorAll(".plat-choice").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentPlatform = btn.dataset.platform === "iphone" ? "iphone" : "android";
+        applyPlatformUI();
+        closePlatformModal();
+        showToast(currentPlatform === "iphone" ? "Platform: iOS / SEB" : "Platform: Android");
+      });
+    });
+
+    document.getElementById("btnLaunch").addEventListener("click", () => {
+      if (isExpiredState) { kickToLogin(); return; }
+      window.location.href = currentPlatform === "iphone" ? IPHONE_URL : ANDROID_URL;
+    });
+
+    document.getElementById("btnSync").addEventListener("click", () => { sinkronDariDatabase(); showToast("Refreshed"); });
+    document.getElementById("btnCheckStatus").addEventListener("click", () => { sinkronDariDatabase(); showToast("Status synced"); });
 
     document.getElementById("btnToggleKey").addEventListener("click", () => {
       keyVisible = !keyVisible;
-      document.getElementById("btnToggleKey").textContent = keyVisible ? "SEMBUNYI" : "LIHAT";
       renderKeyText();
     });
 
     document.getElementById("btnCopyKey").addEventListener("click", async () => {
       if (!currentKey) return;
-      try {
-        await navigator.clipboard.writeText(currentKey);
-        document.getElementById("btnCopyKey").textContent = "TERSALIN";
-        setTimeout(() => { document.getElementById("btnCopyKey").textContent = "SALIN"; }, 1200);
-      } catch (_) {}
+      try { await navigator.clipboard.writeText(currentKey); showToast("Key copied!"); } catch (_) {}
     });
 
-    document.getElementById("btnLogout").addEventListener("click", () => {
-      localStorage.removeItem("user_key");
-      localStorage.removeItem("key_expires_at");
-      localStorage.removeItem("key_type");
-      window.location.href = LOGIN_URL;
-    });
+    document.getElementById("btnLogout").addEventListener("click", kickToLogin);
 
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel-view").forEach((v) => v.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.target).classList.add("active");
-      });
-    });
+    function switchView(targetId) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.target === targetId));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === targetId));
+    }
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchView(b.dataset.target)));
 
-    document.addEventListener("DOMContentLoaded", sinkronDariDatabase);
+    document.addEventListener("DOMContentLoaded", () => {
+      applyPlatformUI();
+      sinkronDariDatabase();
+    });
   </script>
 </body>
 </html>
