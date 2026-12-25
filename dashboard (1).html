@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>INFO A1 - Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #151a23;
+      --card-border: #232b38;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 72px;
+      user-select: none;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background-color: var(--card);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+    }
+
+    .menu-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .menu-btn:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Dropdown Menu */
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 60px;
+      right: 16px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      width: 210px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      z-index: 30;
+    }
+
+    .dropdown.show {
+      display: block;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-item:active {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      flex: 1;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Timer Card */
+    .timer-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .timer-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .timer-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #60a5fa;
+    }
+
+    /* Main Panel Card */
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 26px 20px;
+      text-align: center;
+    }
+
+    .platform-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .platform-icon svg {
+      width: 36px;
+      height: 36px;
+      fill: #60a5fa;
+    }
+
+    .platform-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .platform-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .action-btn:active {
+      background: var(--primary-hover);
+      transform: scale(0.99);
+    }
+
+    /* Account Card */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.92rem;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: var(--muted);
+    }
+
+    .info-value {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--card);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      z-index: 20;
+    }
+
+    .nav-item {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #60a5fa;
+    }
+
+    /* Modal Platform Selector */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 360px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .platform-choice {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: #1d2432;
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .platform-choice:last-child {
+      margin-bottom: 0;
+    }
+
+    .platform-choice:active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Loading Overlay */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+  <!-- Loading -->
+  <div id="loading-screen">
+    <div class="spinner"></div>
+    <span>Memuat dashboard...</span>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">INFO A1</div>
+    <button class="menu-btn" id="menuToggle" aria-label="Menu">☰</button>
+    <div class="dropdown" id="platformDropdown">
+      <button class="dropdown-item" onclick="setPlatform('android')">
+        <span>Android (CEB)</span>
+        <span id="check-android"></span>
+      </button>
+      <button class="dropdown-item" onclick="setPlatform('ios')">
+        <span>iOS / iPhone (SEB)</span>
+        <span id="check-ios"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- Tab Beranda -->
+    <section id="tab-home" class="tab-content active">
+      <div class="timer-card">
+        <div class="timer-label">Sisa Waktu Akses</div>
+        <div class="timer-value" id="countdown">--:--:--</div>
+      </div>
+
+      <!-- Panel Android -->
+      <div class="panel-card" id="panel-android" style="display: none;">
+        <div class="platform-icon">
+          <!-- Shield Emblem -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1 14.5l-3.5-3.5 1.41-1.41L11 13.67l4.59-4.59L17 10.5l-6 6z"/>
+          </svg>
+        </div>
+        <div class="platform-title">CEB - CBT Exam Browser</div>
+        <div class="platform-desc">Gunakan tombol di bawah untuk membuka ujian melalui aplikasi CEB di perangkat Android kamu.</div>
+        <button class="action-btn" onclick="openAndroidLink()">Buka CEB Exam Browser</button>
+      </div>
+
+      <!-- Panel iOS -->
+      <div class="panel-card" id="panel-ios" style="display: none;">
+        <div class="platform-icon">
+          <!-- Lock / SEB Emblem -->
+          <svg viewBox="0 0 24 24">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm3 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+          </svg>
+        </div>
+        <div class="platform-title">SEB - Safe Exam Browser</div>
+        <div class="platform-desc">Gunakan tombol di bawah untuk membuka konfigurasi ujian (.seb) di iPhone / iPad kamu.</div>
+        <button class="action-btn" onclick="openIosLink()">Buka File SEB</button>
+      </div>
+    </section>
+
+    <!-- Tab Akun -->
+    <section id="tab-account" class="tab-content">
+      <div class="panel-card" style="text-align: left;">
+        <div class="platform-title" style="margin-bottom: 14px; text-align: center;">Informasi Akun</div>
+        <div class="info-row">
+          <span class="info-label">Key Akses</span>
+          <span class="info-value" id="info-key">-</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Platform Aktif</span>
+          <span class="info-value" id="info-platform">-</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Status</span>
+          <span class="info-value" style="color: #4ade80;">Aktif</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
+      <span>🏠</span>
+      <span>Beranda</span>
+    </button>
+    <button class="nav-item" id="nav-account" onclick="switchTab('account')">
+      <span>👤</span>
+      <span>Akun</span>
+    </button>
+  </nav>
+
+  <!-- First-Visit Platform Modal (No Close Button) -->
+  <div class="modal-overlay" id="platformModal">
+    <div class="modal-box">
+      <div class="modal-title">Pilih Perangkat</div>
+      <div class="modal-sub">Pilih jenis perangkat yang kamu gunakan untuk melanjutkan.</div>
+      <button class="platform-choice" onclick="setPlatform('android')">Android (CEB - CBT Exam Browser)</button>
+      <button class="platform-choice" onclick="setPlatform('ios')">iOS / iPhone (SEB - Safe Exam Browser)</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // KONFIGURASI (GANTI DENGAN DATA ASLI KAMU)
+    // ==========================================
+    const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const TABLE_NAME = "kunci_akses";
+
+    // Link tombol (disimpan di JS agar tidak mudah dicopy dari elemen)
+    const ANDROID_TARGET_URL = "https://contoh-link-ceb.com";
+    const IOS_SEB_URL = "https://contoh-link-file.com/ujian.seb"; // <--- EDIT BARIS INI UNTUK FILE .SEB
+
+    const LOGIN_PAGE = "index.html";
+    // ==========================================
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let timerInterval = null;
+
+    // Anti copy shortcut
+    document.addEventListener("copy", (e) => e.preventDefault());
+
+    // Toggle menu garis tiga
+    const menuToggle = document.getElementById("menuToggle");
+    const platformDropdown = document.getElementById("platformDropdown");
+
+    menuToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      platformDropdown.classList.toggle("show");
+    });
+
+    document.addEventListener("click", () => {
+      platformDropdown.classList.remove("show");
+    });
+
+    // Navigasi Tab
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      document.getElementById(`nav-${tab}`).classList.add("active");
+    }
+
+    // Atur Platform Android / iOS
+    function setPlatform(platform) {
+      localStorage.setItem("selected_platform", platform);
+      document.getElementById("platformModal").classList.remove("show");
+      platformDropdown.classList.remove("show");
+
+      const panelAndroid = document.getElementById("panel-android");
+      const panelIos = document.getElementById("panel-ios");
+      const checkAndroid = document.getElementById("check-android");
+      const checkIos = document.getElementById("check-ios");
+      const infoPlatform = document.getElementById("info-platform");
+
+      if (platform === "ios") {
+        panelAndroid.style.display = "none";
+        panelIos.style.display = "block";
+        checkAndroid.textContent = "";
+        checkIos.textContent = "✓";
+        infoPlatform.textContent = "iOS (SEB)";
+      } else {
+        panelAndroid.style.display = "block";
+        panelIos.style.display = "none";
+        checkAndroid.textContent = "✓";
+        checkIos.textContent = "";
+        infoPlatform.textContent = "Android (CEB)";
+      }
+    }
+
+    // Buka Link (Anti-Copy)
+    function openAndroidLink() {
+      window.location.href = ANDROID_TARGET_URL;
+    }
+
+    function openIosLink() {
+      window.location.href = IOS_SEB_URL;
+    }
+
+    // Redirect ke Login jika key tidak valid / habis
+    function forceRedirectLogin() {
+      localStorage.removeItem("user_key");
+      window.location.replace(LOGIN_PAGE);
+    }
+
+    // Jalankan Countdown
+    function startCountdown(expiredAtIso) {
+      const targetTime = new Date(expiredAtIso).getTime();
+      const countdownEl = document.getElementById("countdown");
+
+      function update() {
+        const now = Date.now();
+        const diff = targetTime - now;
+
+        if (diff <= 0) {
+          clearInterval(timerInterval);
+          countdownEl.textContent = "00:00:00";
+          forceRedirectLogin();
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        const pad = (n) => String(n).padStart(2, "0");
+        countdownEl.textContent = days > 0
+          ? `${days}h ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+          : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      }
+
+      update();
+      timerInterval = setInterval(update, 1000);
+    }
+
+    // Inisialisasi Halaman
+    async function initDashboard() {
+      const userKey = localStorage.getItem("user_key");
+
+      if (!userKey) {
+        forceRedirectLogin();
+        return;
+      }
+
+      document.getElementById("info-key").textContent = userKey;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from(TABLE_NAME)
+          .select("expired_at")
+          .eq("key", userKey)
+          .maybeSingle();
+
+        if (error || !data || !data.expired_at) {
+          forceRedirectLogin();
+          return;
+        }
+
+        startCountdown(data.expired_at);
+
+        // Cek platform tersimpan
+        const savedPlatform = localStorage.getItem("selected_platform");
+        if (savedPlatform === "android" || savedPlatform === "ios") {
+          setPlatform(savedPlatform);
+        } else {
+          document.getElementById("platformModal").classList.add("show");
+        }
+
+        document.getElementById("loading-screen").style.display = "none";
+      } catch (err) {
+        forceRedirectLogin();
+      }
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>
