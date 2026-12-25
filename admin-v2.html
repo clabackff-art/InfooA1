@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFO A1 - Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #050508;
+      background-image: radial-gradient(#161622 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 96px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* LOGIN SCREEN */
+    .login-wrap {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .chamfer-card {
+      background: #232334;
+      padding: 1.5px;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+
+    .card-inner {
+      background: #0b0b12;
+      padding: 16px;
+      clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .btn-logout {
+      background: #231419;
+      border: 1px solid #4c232f;
+      color: #f87171;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 7px 11px;
+      cursor: pointer;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .label-muted {
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: #7c7c96;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: #12121d;
+      border: 1px solid #2b2b42;
+      color: #ffffff;
+      padding: 11px 12px;
+      font-size: 12px;
+      outline: none;
+      transition: 0.2s;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .input-field:focus {
+      border-color: #a855f7;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(90deg, #9333ea, #c084fc);
+      color: #0b0b12;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: #10101a;
+      border: 1px solid #232334;
+      padding: 12px 10px;
+      text-align: center;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #c084fc;
+    }
+
+    .stat-lbl {
+      font-size: 8px;
+      color: #7c7c96;
+      letter-spacing: 1px;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    /* TOGGLE SWITCH */
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #1a1a28;
+    }
+
+    .switch-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .switch-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .switch-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .switch-sub {
+      font-size: 9px;
+      color: #7c7c96;
+    }
+
+    .toggle-btn {
+      width: 48px;
+      height: 26px;
+      background: #1a1a28;
+      border: 1px solid #2b2b42;
+      position: relative;
+      cursor: pointer;
+      transition: 0.25s;
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+    }
+
+    .toggle-btn::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: #64748b;
+      transition: 0.25s;
+    }
+
+    .toggle-btn.on {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+    }
+
+    .toggle-btn.on::after {
+      left: 25px;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    /* DURATION CHIPS */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .chip {
+      background: #12121d;
+      border: 1px solid #2b2b42;
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 9px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .chip.active {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: #a855f7;
+      color: #c084fc;
+    }
+
+    .gen-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-gen {
+      background: #19152b;
+      border: 1px solid #4c2d85;
+      color: #c084fc;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    /* KEY LIST */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bulk-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-bulk {
+      background: #141422;
+      border: 1px solid #2b2b42;
+      color: #e2e8f0;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 7px 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-bulk.danger {
+      background: #231419;
+      border-color: #4c232f;
+      color: #f87171;
+    }
+
+    .confirm-bar {
+      background: #1d1016;
+      border: 1px solid #ef4444;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+    }
+
+    .key-item {
+      background: #10101a;
+      border: 1px solid #232334;
+      padding: 12px;
+      margin-bottom: 10px;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+
+    .key-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .key-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .key-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .key-code {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 1px;
+      word-break: break-all;
+    }
+
+    .badge {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 7px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge.active {
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge.off {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .key-meta {
+      font-size: 9px;
+      color: #7c7c96;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .key-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .btn-sm {
+      background: #171726;
+      border: 1px solid #2b2b42;
+      color: #e2e8f0;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 7px 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: 0.2s;
+    }
+
+    .btn-sm:hover {
+      border-color: #a855f7;
+      color: #c084fc;
+    }
+
+    .btn-sm.danger {
+      color: #f87171;
+      border-color: #4c232f;
+    }
+
+    .btn-sm.danger:hover {
+      background: #361822;
+      border-color: #ef4444;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8, 8, 13, 0.96);
+      border-top: 1px solid #1e1e2e;
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      border-top: 2px solid transparent;
+      color: #64647d;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-item.active {
+      color: #c084fc;
+      border-top-color: #a855f7;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #141422;
+      border: 1px solid #8b5cf6;
+      color: #ffffff;
+      font-size: 10px;
+      padding: 8px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 120;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-msg {
+      font-size: 10px;
+      color: #64748b;
+      text-align: center;
+      padding: 16px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">Berhasil!</div>
+
+  <!-- LOGIN ADMIN -->
+  <div class="login-wrap" id="loginWrap">
+    <div class="chamfer-card" style="width:100%;">
+      <div class="card-inner">
+        <div class="brand" style="margin-bottom:16px;">
+          <div class="brand-logo">A1</div>
+          <span class="brand-name">ADMIN PANEL</span>
+        </div>
+        <span class="label-muted">MASUKKAN PASSWORD ADMIN</span>
+        <input type="password" class="input-field" id="adminPassInput" placeholder="Password..." style="margin-bottom:12px;" />
+        <button type="button" class="btn-primary" id="btnAdminLogin">MASUK</button>
+        <p id="loginErr" style="color:#f87171;font-size:10px;margin-top:10px;display:none;">Password salah!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <main class="app hidden" id="adminApp">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">A1</div>
+        <span class="brand-name">INFO A1 ADMIN</span>
+      </div>
+      <button type="button" class="btn-logout" id="btnAdminLogout">KELUAR</button>
+    </header>
+
+    <!-- TAB: HOME -->
+    <div id="tabHome" class="app" style="gap:14px;">
+      <section class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statTotal">0</div>
+          <div class="stat-lbl">TOTAL KEY</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statActive">0</div>
+          <div class="stat-lbl">AKTIF</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statMaint">0/2</div>
+          <div class="stat-lbl">MAINT.</div>
+        </div>
+      </section>
+
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <span class="label-muted">SAKLAR MAINTENANCE PLATFORM</span>
+          <div class="switch-row">
+            <div class="switch-info">
+              <span class="switch-title">Android (CEB)</span>
+              <span class="switch-sub" id="androidStatusText">Normal (terbuka untuk user)</span>
+            </div>
+            <button type="button" class="toggle-btn" id="toggleAndroid" aria-label="Toggle Android Maintenance"></button>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <span class="switch-title">iOS / iPhone (SEB)</span>
+              <span class="switch-sub" id="iosStatusText">Normal (terbuka untuk user)</span>
+            </div>
+            <button type="button" class="toggle-btn" id="toggleIos" aria-label="Toggle iOS Maintenance"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <span class="label-muted">GANTI PASSWORD ADMIN</span>
+          <input type="password" class="input-field" id="oldPassInput" placeholder="Password lama..." style="margin-bottom:8px;" />
+          <input type="password" class="input-field" id="newPassInput" placeholder="Password baru..." style="margin-bottom:10px;" />
+          <button type="button" class="btn-primary" id="btnChangePass">SIMPAN PASSWORD BARU</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB: BUAT KEY -->
+    <div id="tabBuat" class="hidden">
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <span class="label-muted">+ BUAT KEY BARU</span>
+          <div class="gen-row">
+            <input type="text" class="input-field" id="newKeyInput" placeholder="Contoh: A1-889201" />
+            <button type="button" class="btn-gen" id="btnRandomKey">ACAK</button>
+          </div>
+          <div class="chip-grid" id="durationChips">
+            <button type="button" class="chip" data-hours="6" data-label="6 JAM">6 JAM</button>
+            <button type="button" class="chip" data-hours="12" data-label="12 JAM">12 JAM</button>
+            <button type="button" class="chip active" data-hours="24" data-label="1 HARI">1 HARI</button>
+            <button type="button" class="chip" data-hours="72" data-label="3 HARI">3 HARI</button>
+            <button type="button" class="chip" data-hours="168" data-label="7 HARI">7 HARI</button>
+          </div>
+          <button type="button" class="btn-primary" id="btnCreateKey">SIMPAN KEY KE SUPABASE</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB: KEY -->
+    <div id="tabKey" class="hidden">
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <span class="label-muted">DAFTAR KEY (<span id="keyCount">0</span>)</span>
+          <div class="search-row">
+            <input type="text" class="input-field" id="searchKeyInput" placeholder="Cari Kode_kunci..." />
+            <button type="button" class="btn-gen" id="btnReloadKeys">REFRESH</button>
+          </div>
+
+          <div class="bulk-bar">
+            <button type="button" class="btn-bulk" id="btnSelectAll">PILIH SEMUA</button>
+            <button type="button" class="btn-bulk danger" id="btnBulkDelete" disabled>HAPUS TERPILIH (0)</button>
+          </div>
+
+          <div class="confirm-bar hidden" id="bulkConfirmBar">
+            <span id="bulkConfirmText">Hapus key terpilih?</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-sm danger" id="btnConfirmBulkDelete">YA, HAPUS</button>
+              <button type="button" class="btn-sm" id="btnCancelBulkDelete">BATAL</button>
+            </div>
+          </div>
+
+          <div id="keyListContainer">
+            <div class="empty-msg">Memuat data dari Supabase...</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="bottom-nav hidden" id="adminNav">
+    <div class="nav-inner">
+      <button type="button" class="nav-item active" data-tab="home">
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="buat">
+        <span>Buat Key</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="key">
+        <span>Key</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const SUPABASE_URL = "https://rjiyfdllgmwbrcdpwydd.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fPO3MmJEPo-uww8NnP1BSA_gVxm1ojd";
+    const DEFAULT_ADMIN_PASS = "aaa";
+
+    function getAdminPassword() {
+      return localStorage.getItem("infoa1_admin_pass") || DEFAULT_ADMIN_PASS;
+    }
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    const headers = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+    };
+
+    // LOGIN STATE
+    const loginWrapEl = document.getElementById("loginWrap");
+    const adminAppEl = document.getElementById("adminApp");
+    const adminNavEl = document.getElementById("adminNav");
+    const adminPassInputEl = document.getElementById("adminPassInput");
+    const loginErrEl = document.getElementById("loginErr");
+
+    function showAdmin() {
+      loginWrapEl.classList.add("hidden");
+      adminAppEl.classList.remove("hidden");
+      adminNavEl.classList.remove("hidden");
+      loadMaintenance();
+      loadKeys();
+    }
+
+    if (sessionStorage.getItem("infoa1_admin_ok") === "1") {
+      showAdmin();
+    }
+
+    document.getElementById("btnAdminLogin").addEventListener("click", () => {
+      if (adminPassInputEl.value === getAdminPassword()) {
+        sessionStorage.setItem("infoa1_admin_ok", "1");
+        loginErrEl.style.display = "none";
+        showAdmin();
+      } else {
+        loginErrEl.style.display = "block";
+      }
+    });
+
+    adminPassInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("btnAdminLogin").click();
+    });
+
+    document.getElementById("btnAdminLogout").addEventListener("click", () => {
+      sessionStorage.removeItem("infoa1_admin_ok");
+      adminAppEl.classList.add("hidden");
+      adminNavEl.classList.add("hidden");
+      loginWrapEl.classList.remove("hidden");
+      adminPassInputEl.value = "";
+    });
+
+    // TABS
+    const tabHomeEl = document.getElementById("tabHome");
+    const tabBuatEl = document.getElementById("tabBuat");
+    const tabKeyEl = document.getElementById("tabKey");
+
+    document.querySelectorAll("#adminNav .nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#adminNav .nav-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = btn.dataset.tab;
+        tabHomeEl.classList.toggle("hidden", t !== "home");
+        tabBuatEl.classList.toggle("hidden", t !== "buat");
+        tabKeyEl.classList.toggle("hidden", t !== "key");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // CHANGE PASSWORD
+    document.getElementById("btnChangePass").addEventListener("click", () => {
+      const oldP = document.getElementById("oldPassInput").value;
+      const newP = document.getElementById("newPassInput").value.trim();
+      if (oldP !== getAdminPassword()) {
+        showToast("Password lama salah!");
+        return;
+      }
+      if (newP.length < 3) {
+        showToast("Password baru minimal 3 karakter!");
+        return;
+      }
+      localStorage.setItem("infoa1_admin_pass", newP);
+      document.getElementById("oldPassInput").value = "";
+      document.getElementById("newPassInput").value = "";
+      showToast("Password admin berhasil diperbarui!");
+    });
+
+    // MAINTENANCE TOGGLES
+    const toggleAndroidEl = document.getElementById("toggleAndroid");
+    const toggleIosEl = document.getElementById("toggleIos");
+    const androidStatusTextEl = document.getElementById("androidStatusText");
+    const iosStatusTextEl = document.getElementById("iosStatusText");
+    const statMaintEl = document.getElementById("statMaint");
+
+    let maintenanceState = { android_maintenance: false, ios_maintenance: false };
+
+    function renderMaintenanceUI() {
+      toggleAndroidEl.classList.toggle("on", !!maintenanceState.android_maintenance);
+      androidStatusTextEl.textContent = maintenanceState.android_maintenance
+        ? "ON — Dikunci (Maintenance)"
+        : "Normal (terbuka untuk user)";
+
+      toggleIosEl.classList.toggle("on", !!maintenanceState.ios_maintenance);
+      iosStatusTextEl.textContent = maintenanceState.ios_maintenance
+        ? "ON — Dikunci (Maintenance)"
+        : "Normal (terbuka untuk user)";
+
+      const count = (maintenanceState.android_maintenance ? 1 : 0) + (maintenanceState.ios_maintenance ? 1 : 0);
+      statMaintEl.textContent = `${count}/2`;
+    }
+
+    async function loadMaintenance() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/pengaturan_sistem?id=eq.1&select=*`, { headers });
+        if (!res.ok) throw new Error("Tabel pengaturan_sistem belum dibuat");
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          maintenanceState = rows[0];
+          renderMaintenanceUI();
+        }
+      } catch (err) {
+        showToast("Gagal muat saklar: " + err.message);
+      }
+    }
+
+    async function updateMaintenance(field, value) {
+      try {
+        const body = {};
+        body[field] = value;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/pengaturan_sistem?id=eq.1`, {
+          method: "PATCH",
+          headers: { ...headers, Prefer: "return=representation" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        maintenanceState[field] = value;
+        renderMaintenanceUI();
+        showToast(`${field === "android_maintenance" ? "Android" : "iOS"}: ${value ? "MAINTENANCE" : "NORMAL"}`);
+      } catch (err) {
+        showToast("Gagal simpan saklar: " + err.message);
+      }
+    }
+
+    toggleAndroidEl.addEventListener("click", () => {
+      updateMaintenance("android_maintenance", !maintenanceState.android_maintenance);
+    });
+
+    toggleIosEl.addEventListener("click", () => {
+      updateMaintenance("ios_maintenance", !maintenanceState.ios_maintenance);
+    });
+
+    // CREATE KEY
+    let selectedHours = 24;
+    let selectedLabel = "1 HARI";
+    document.querySelectorAll("#durationChips .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#durationChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedHours = parseInt(chip.dataset.hours, 10);
+        selectedLabel = chip.dataset.label;
+      });
+    });
+
+    document.getElementById("btnRandomKey").addEventListener("click", () => {
+      const rand = Math.floor(10000000 + Math.random() * 90000000);
+      document.getElementById("newKeyInput").value = String(rand);
+    });
+
+    document.getElementById("btnCreateKey").addEventListener("click", async () => {
+      const code = document.getElementById("newKeyInput").value.trim();
+      if (!code) {
+        showToast("Isi atau acak kode key dulu!");
+        return;
+      }
+      const expireIso = new Date(Date.now() + selectedHours * 60 * 60 * 1000).toISOString();
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/kunci_akses`, {
+          method: "POST",
+          headers: { ...headers, Prefer: "return=representation" },
+          body: JSON.stringify({
+            Kode_kunci: code,
+            type_kunci: selectedLabel,
+            expired_at: expireIso,
+            aktif: true,
+            device_id: null,
+          }),
+        });
+        if (!res.ok) {
+          const msg = await res.text();
+          throw new Error(msg || res.status);
+        }
+        document.getElementById("newKeyInput").value = "";
+        showToast(`Key ${code} dibuat (${selectedLabel})!`);
+        loadKeys();
+      } catch (err) {
+        showToast("Gagal buat key: " + err.message);
+      }
+    });
+
+    // KEY LIST & BULK SELECT
+    let allKeys = [];
+    let selectedKeys = new Set();
+    const keyListContainerEl = document.getElementById("keyListContainer");
+    const keyCountEl = document.getElementById("keyCount");
+    const searchKeyInputEl = document.getElementById("searchKeyInput");
+    const btnBulkDeleteEl = document.getElementById("btnBulkDelete");
+    const bulkConfirmBarEl = document.getElementById("bulkConfirmBar");
+    const bulkConfirmTextEl = document.getElementById("bulkConfirmText");
+
+    function formatDate(iso) {
+      if (!iso) return "-";
+      const dt = new Date(iso);
+      if (Number.isNaN(dt.getTime())) return "-";
+      return dt.toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function updateBulkUI() {
+      const count = selectedKeys.size;
+      btnBulkDeleteEl.textContent = `HAPUS TERPILIH (${count})`;
+      btnBulkDeleteEl.disabled = count === 0;
+      if (count === 0) bulkConfirmBarEl.classList.add("hidden");
+    }
+
+    function renderKeys() {
+      const q = searchKeyInputEl.value.trim().toLowerCase();
+      const filtered = allKeys.filter(row =>
+        String(row.Kode_kunci || "").toLowerCase().includes(q)
+      );
+      keyCountEl.textContent = String(filtered.length);
+      document.getElementById("statTotal").textContent = String(allKeys.length);
+      document.getElementById("statActive").textContent = String(allKeys.filter(r => r.aktif === true).length);
+
+      if (filtered.length === 0) {
+        keyListContainerEl.innerHTML = `<div class="empty-msg">Tidak ada key ditemukan.</div>`;
+        updateBulkUI();
+        return;
+      }
+
+      keyListContainerEl.innerHTML = filtered.map(row => {
+        const code = String(row.Kode_kunci || "");
+        const isAktif = row.aktif === true;
+        const dev = row.device_id ? `Terikat (1/1)` : `Kosong (0/1)`;
+        const safeKey = code.replace(/'/g, "\\'");
+        const checked = selectedKeys.has(code) ? "checked" : "";
+        return `
+          <div class="key-item">
+            <div class="key-top">
+              <div class="key-left">
+                <input type="checkbox" ${checked} onchange="toggleSelectKey('${safeKey}', this.checked)" />
+                <span class="key-code">${code}</span>
+              </div>
+              <span class="badge ${isAktif ? "active" : "off"}">${isAktif ? "ACTIVE" : "OFF"}</span>
+            </div>
+            <div class="key-meta">
+              Tipe: ${row.type_kunci || "-"} • Device: ${dev}<br>
+              Expired: ${formatDate(row.expired_at)}
+            </div>
+            <div class="key-actions">
+              <button type="button" class="btn-sm" onclick="copyKey('${safeKey}')">SALIN</button>
+              <button type="button" class="btn-sm" onclick="resetDevice('${safeKey}')">RESET</button>
+              <button type="button" class="btn-sm" onclick="toggleAktif('${safeKey}', ${!isAktif})">${isAktif ? "MATIKAN" : "AKTIFKAN"}</button>
+              <button type="button" class="btn-sm danger" onclick="deleteKey('${safeKey}')">HAPUS</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateBulkUI();
+    }
+
+    async function loadKeys() {
+      keyListContainerEl.innerHTML = `<div class="empty-msg">Memuat data...</div>`;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/kunci_akses?select=*&order=created_at.desc`, { headers });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        allKeys = await res.json();
+        const validSet = new Set(allKeys.map(r => String(r.Kode_kunci || "")));
+        selectedKeys = new Set([...selectedKeys].filter(k => validSet.has(k)));
+        renderKeys();
+      } catch (err) {
+        keyListContainerEl.innerHTML = `<div class="empty-msg">Gagal memuat: ${err.message}</div>`;
+      }
+    }
+
+    searchKeyInputEl.addEventListener("input", renderKeys);
+    document.getElementById("btnReloadKeys").addEventListener("click", () => {
+      loadMaintenance();
+      loadKeys();
+      showToast("Data diperbarui!");
+    });
+
+    window.toggleSelectKey = (code, isChecked) => {
+      if (isChecked) selectedKeys.add(code);
+      else selectedKeys.delete(code);
+      updateBulkUI();
+    };
+
+    document.getElementById("btnSelectAll").addEventListener("click", () => {
+      const q = searchKeyInputEl.value.trim().toLowerCase();
+      const filtered = allKeys.filter(row => String(row.Kode_kunci || "").toLowerCase().includes(q));
+      const allSelected = filtered.length > 0 && filtered.every(r => selectedKeys.has(String(r.Kode_kunci || "")));
+      if (allSelected) {
+        filtered.forEach(r => selectedKeys.delete(String(r.Kode_kunci || "")));
+      } else {
+        filtered.forEach(r => selectedKeys.add(String(r.Kode_kunci || "")));
+      }
+      renderKeys();
+    });
+
+    btnBulkDeleteEl.addEventListener("click", () => {
+      if (selectedKeys.size === 0) return;
+      bulkConfirmTextEl.textContent = `Hapus ${selectedKeys.size} key terpilih?`;
+      bulkConfirmBarEl.classList.remove("hidden");
+    });
+
+    document.getElementById("btnCancelBulkDelete").addEventListener("click", () => {
+      bulkConfirmBarEl.classList.add("hidden");
+    });
+
+    document.getElementById("btnConfirmBulkDelete").addEventListener("click", async () => {
+      const codes = [...selectedKeys];
+      if (codes.length === 0) return;
+      const inList = codes.map(c => `"${c.replace(/"/g, "")}"`).join(",");
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=in.(${encodeURIComponent(inList)})`, {
+          method: "DELETE",
+          headers,
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        selectedKeys.clear();
+        bulkConfirmBarEl.classList.add("hidden");
+        showToast(`${codes.length} key dihapus!`);
+        loadKeys();
+      } catch (err) {
+        showToast("Gagal hapus massal: " + err.message);
+      }
+    });
+
+    window.copyKey = (code) => {
+      navigator.clipboard.writeText(code).then(() => showToast("Key disalin!"));
+    };
+
+    window.resetDevice = async (code) => {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(code)}`, {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({ device_id: null }),
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        showToast(`Device ${code} direset!`);
+        loadKeys();
+      } catch (err) {
+        showToast("Gagal reset: " + err.message);
+      }
+    };
+
+    window.toggleAktif = async (code, nextState) => {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(code)}`, {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({ aktif: nextState }),
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        showToast(`Key ${code} ${nextState ? "diaktifkan" : "dimatikan"}!`);
+        loadKeys();
+      } catch (err) {
+        showToast("Gagal ubah status: " + err.message);
+      }
+    };
+
+    window.deleteKey = async (code) => {
+      if (!confirm(`Hapus key ${code}?`)) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(code)}`, {
+          method: "DELETE",
+          headers,
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        selectedKeys.delete(code);
+        showToast(`Key ${code} dihapus!`);
+        loadKeys();
+      } catch (err) {
+        showToast("Gagal hapus: " + err.message);
+      }
+    };
+  </script>
+</body>
+</html>
