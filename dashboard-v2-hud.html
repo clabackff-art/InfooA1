@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFO A1 - Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Warna tema murni diatur dari database Supabase (pengaturan_sistem.theme_color) */
+    :root {
+      --accent: ;
+      --accent-light: ;
+      --accent-dark: ;
+      --accent-soft: ;
+      --accent-glow: ;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #050508;
+      background-image: radial-gradient(#1a1a28 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 14px 86px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* CHAMFERED CARD */
+    .chamfer-card {
+      background: #232334;
+      padding: 1.5px;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+
+    .card-inner {
+      background: #0b0b12;
+      padding: 16px;
+      clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      background: #0d0d16;
+      border: 1px solid #2b2b42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 8px;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 1px solid #1f5c3a;
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .status-pill.off {
+      border-color: #6b2632;
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    }
+
+    .status-pill.off .status-dot {
+      background: #f87171;
+      box-shadow: 0 0 8px rgba(248, 113, 113, 0.7);
+    }
+
+    .icon-btn {
+      position: relative;
+      background: #141422;
+      border: 1px solid #2b2b42;
+      color: #e2e8f0;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    }
+
+    .icon-btn.notif-btn {
+      color: var(--accent, #e2e8f0);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #050508;
+    }
+
+    /* LABELS & HEADERS */
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .label-muted {
+      font-size: 9.5px;
+      letter-spacing: 1.6px;
+      color: #7c7c96;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .btn-sync {
+      background: transparent;
+      border: none;
+      color: #7c7c96;
+      font-size: 9.5px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .btn-sync:hover {
+      color: var(--accent-light);
+    }
+
+    /* TIMER */
+    .timer-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 4px 0 14px;
+      flex-wrap: nowrap;
+    }
+
+    .timer-block {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+    }
+
+    .timer-num {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .timer-unit {
+      font-size: 10px;
+      color: #7c7c96;
+      font-weight: 600;
+    }
+
+    .progress-segments {
+      display: grid;
+      grid-template-columns: repeat(18, 1fr);
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .seg {
+      height: 7px;
+      background: #1a1a28;
+      transform: skewX(-20deg);
+      transition: background 0.2s ease;
+    }
+
+    .seg.active {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .timer-note {
+      font-size: 9.5px;
+      color: #f87171;
+      margin-top: 10px;
+    }
+
+    /* ACTIVE KEY */
+    .key-input-row {
+      display: grid;
+      grid-template-columns: 1fr 44px auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .key-box {
+      background: #0d0d17;
+      border: 1px solid #2b2b42;
+      color: #f8fafc;
+      font-size: 12px;
+      letter-spacing: 2px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .btn-eye {
+      background: #12121e;
+      border: 1px solid #2b2b42;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .btn-eye:hover {
+      border-color: var(--accent);
+      color: var(--accent-light);
+    }
+
+    .btn-copy {
+      background: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--accent-light);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 0 16px;
+      cursor: pointer;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .btn-copy:hover {
+      background: var(--accent-soft);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid #1a1a28;
+      padding-top: 12px;
+    }
+
+    .meta-lbl {
+      font-size: 9px;
+      color: #7c7c96;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .meta-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    /* PLATFORM CARD */
+    .platform-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .platform-icon {
+      width: 58px;
+      height: 58px;
+      background: #12121d;
+      border: 1px solid #2b2b42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-light);
+      overflow: hidden;
+      flex-shrink: 0;
+      border-radius: 12px;
+    }
+
+    .platform-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .platform-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .platform-bio {
+      font-size: 10.5px;
+      color: #9ca3af;
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+      color: #0b0b12;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 15px;
+      cursor: pointer;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.7);
+    }
+
+    .platform-hint {
+      font-size: 9.5px;
+      color: #7c7c96;
+      text-align: center;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    /* FOOTER ACTIONS */
+    .support-label {
+      font-size: 9.5px;
+      letter-spacing: 1.8px;
+      color: #7c7c96;
+      text-align: center;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-outline-green {
+      background: #0d1614;
+      border: 1px solid #1f5c3a;
+      color: #34d399;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      padding: 13px 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .btn-outline-muted {
+      background: #10101a;
+      border: 1px solid #2b2b42;
+      color: #f8fafc;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      padding: 13px 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    /* TAB: AKUN */
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 2px 0 4px;
+    }
+
+    .session-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .session-icon {
+      width: 44px;
+      height: 44px;
+      background: #12121e;
+      border: 1px solid #2b2b42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #cbd5e1;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .session-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .session-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .session-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .badge-device {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-light);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 3px 7px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+    }
+
+    .session-meta {
+      font-size: 9.5px;
+      color: #9ca3af;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    .btn-logout-hud {
+      width: 100%;
+      background: #231419;
+      border: 1px solid #4c232f;
+      color: #f87171;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #1a1a28;
+      gap: 8px;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-key {
+      color: #7c7c96;
+    }
+
+    .info-val {
+      color: #f8fafc;
+      font-weight: 600;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .notif-item {
+      background: #10101a;
+      border: 1px solid #232334;
+      padding: 10px;
+      margin-top: 8px;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .notif-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .notif-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-light);
+    }
+
+    .notif-time {
+      font-size: 8px;
+      color: #64748b;
+    }
+
+    .notif-body {
+      font-size: 9.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .empty-msg {
+      font-size: 10px;
+      color: #64748b;
+      text-align: center;
+      padding: 14px 0;
+    }
+
+    /* DRAWER MENU */
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      background: #10101a;
+      border: 1px solid #232334;
+      color: #f8fafc;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 11px 12px;
+      margin-top: 8px;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    .drawer-item:hover {
+      border-color: var(--accent);
+      color: var(--accent-light);
+    }
+
+    /* BOTTOM NAV (3 TABS) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8, 8, 13, 0.96);
+      border-top: 1px solid #1e1e2e;
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      border-top: 2px solid transparent;
+      color: #64647d;
+      padding: 13px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent-light);
+      border-top-color: var(--accent);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141422;
+      border: 1px solid var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 8px 14px;
+      z-index: 200;
+      white-space: nowrap;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" id="brandLogo">INFO A1</div>
+        <span class="brand-name" id="brandName">INFO A1</span>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill" id="topStatusPill">
+          <span class="status-dot"></span>
+          <span id="topStatusText">ACTIVE</span>
+        </div>
+        <button type="button" class="icon-btn notif-btn" id="btnOpenNotif" aria-label="Notifikasi">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" fill="none"/>
+          </svg>
+          <span class="notif-badge hidden" id="notifBadge">0</span>
+        </button>
+        <button type="button" class="icon-btn" id="btnOpenMenu" aria-label="Menu">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB: HOME -->
+    <div id="tabHome" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- SISA WAKTU -->
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <div class="card-head">
+            <span class="label-muted">SISA WAKTU</span>
+            <button type="button" class="btn-sync" id="btnSync">
+              <span>SINKRON</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+                <polyline points="21 3 21 8 16 8"/>
+              </svg>
+            </button>
+          </div>
+          <div class="timer-row" id="countdownText">
+            <div class="timer-block"><span class="timer-num" id="tDays">--</span><span class="timer-unit">H</span></div>
+            <div class="timer-block"><span class="timer-num" id="tHours">--</span><span class="timer-unit">J</span></div>
+            <div class="timer-block"><span class="timer-num" id="tMins">--</span><span class="timer-unit">M</span></div>
+            <div class="timer-block"><span class="timer-num" id="tSecs">--</span><span class="timer-unit">D</span></div>
+          </div>
+          <div class="progress-segments" id="progressSegments"></div>
+          <div class="timer-note hidden" id="timerNote"></div>
+        </div>
+      </section>
+
+      <!-- ACTIVE KEY -->
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <span class="label-muted" style="margin-bottom:10px;">ACTIVE KEY</span>
+          <div class="key-input-row">
+            <div class="key-box" id="activeKeyBox">••••••••••</div>
+            <button type="button" class="btn-eye" id="btnToggleKey" aria-label="Tampilkan key">
+              <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+            <button type="button" class="btn-copy" id="btnCopyKey">SALIN</button>
+          </div>
+          <div class="meta-grid">
+            <div>
+              <div class="meta-lbl">TIPE</div>
+              <div class="meta-val" id="metaTipe">-</div>
+            </div>
+            <div>
+              <div class="meta-lbl">EXPIRED</div>
+              <div class="meta-val" id="metaExpired">-</div>
+            </div>
+            <div>
+              <div class="meta-lbl">DEVICE</div>
+              <div class="meta-val" id="metaDevice">0/1</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLATFORM ANDROID ONLY -->
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <div class="platform-header">
+            <div class="platform-icon" id="web2Icon">CEB</div>
+            <div>
+              <div class="platform-title" id="web2Name">CEB - CBT Exam Browser</div>
+              <div class="platform-bio" id="web2Bio">Platform aktif: Android (CEB)</div>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" id="btnOpenAndroid">ANDROID</button>
+          <p class="platform-hint">Pastikan aplikasi CEB - CBT Exam Browser sudah terpasang &amp; status key ACTIVE.</p>
+        </div>
+      </section>
+
+      <div class="support-label">BUTUH BANTUAN / UPDATE?</div>
+      <div class="support-grid">
+        <button type="button" class="btn-outline-green" id="btnSaluranWa">SALURAN WA</button>
+        <button type="button" class="btn-outline-muted" id="btnCekStatus">CEK STATUS</button>
+      </div>
+    </div>
+
+    <!-- TAB: PANEL -->
+    <div id="tabPanel" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="section-title">PANEL</div>
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <div class="platform-header">
+            <div class="platform-icon" id="panelWeb2Icon">CEB</div>
+            <div>
+              <div class="platform-title" id="panelWeb2Name">CEB - CBT Exam Browser</div>
+              <div class="platform-bio" id="panelWeb2Bio">Platform aktif: Android (CEB)</div>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" id="btnPanelAndroid">BUKA BROWSER UJIAN</button>
+          <p class="platform-hint">Akses khusus perangkat Android (1 HP 1 Kunci).</p>
+        </div>
+      </section>
+
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <span class="label-muted" style="margin-bottom:8px;">STATUS KONEKSI</span>
+          <div class="info-row">
+            <span class="info-key">Status Key</span>
+            <span class="info-val" id="panelStatusVal">-</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Tipe Paket</span>
+            <span class="info-val" id="panelTipeVal">-</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Platform</span>
+            <span class="info-val">Android (CEB)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Expired</span>
+            <span class="info-val" id="panelExpiredVal">-</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB: AKUN -->
+    <div id="tabAkun" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="section-title">AKUN</div>
+      <div class="card-head" style="margin-bottom:-4px;">
+        <span class="label-muted">ACTIVE SESSIONS</span>
+        <span class="label-muted" id="akunSessionCount">0</span>
+      </div>
+      <section class="chamfer-card">
+        <div class="card-inner">
+          <div class="session-card">
+            <div class="session-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <div class="session-info">
+              <div class="session-top">
+                <span class="session-name">Chrome · Android</span>
+                <span class="badge-device">THIS DEVICE</span>
+              </div>
+              <div class="session-meta">
+                ID: <span id="akunDeviceId">-</span><br/>
+                Key: <span id="akunKeySummary">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <button type="button" class="btn-logout-hud" id="btnLogout">
+        <span>&#8617;</span>
+        <span>Log out</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- MODAL NOTIFIKASI -->
+  <div class="modal-backdrop hidden" id="notifModal">
+    <div class="chamfer-card modal-box">
+      <div class="card-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="label-muted">NOTIFIKASI</span>
+          <button type="button" id="btnCloseNotif" style="background:none;border:none;color:#f87171;font-size:11px;font-weight:700;cursor:pointer;">TUTUP</button>
+        </div>
+        <div id="notifList">
+          <div class="empty-msg">Belum ada notifikasi.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MENU -->
+  <div class="modal-backdrop hidden" id="menuModal">
+    <div class="chamfer-card modal-box">
+      <div class="card-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="label-muted">MENU</span>
+          <button type="button" id="btnCloseMenu" style="background:none;border:none;color:#f87171;font-size:11px;font-weight:700;cursor:pointer;">TUTUP</button>
+        </div>
+        <button type="button" class="drawer-item" id="menuSync">Sinkronisasi Data</button>
+        <button type="button" class="drawer-item" id="menuGoPanel">Buka Tab Panel</button>
+        <button type="button" class="drawer-item" id="menuGoAkun">Buka Tab Akun</button>
+        <button type="button" class="drawer-item" id="menuLogout" style="color:#f87171;">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV (3 TABS) -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button type="button" class="nav-item active" data-tab="home">HOME</button>
+      <button type="button" class="nav-item" data-tab="panel">PANEL</button>
+      <button type="button" class="nav-item" data-tab="akun">AKUN</button>
+    </div>
+  </nav>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://rjiyfdllgmwbrcdpwydd.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fPO3MmJEPo-uww8NnP1BSA_gVxm1ojd";
+    const NOTIF_SEEN_KEY = "infoa1_last_seen_notif";
+    const TOTAL_SEGMENTS = 18;
+
+    const headers = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+    };
+
+    // State
+    let androidUrl = "";
+    let waChannelUrl = "";
+    let rawKeyCode = "";
+    let keyRevealed = false;
+    let isKeyActive = false;
+    let expireMs = null;
+    let latestNotifSignature = "";
+
+    // Build segmented progress bar
+    const segContainer = document.getElementById("progressSegments");
+    for (let i = 0; i < TOTAL_SEGMENTS; i++) {
+      const seg = document.createElement("div");
+      seg.className = "seg";
+      segContainer.appendChild(seg);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function adjustHex(hex, amount) {
+      const clean = String(hex || "").replace("#", "");
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return "";
+      const num = parseInt(clean, 16);
+      const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00ff) + amount));
+      const b = Math.min(255, Math.max(0, (num & 0x0000ff) + amount));
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = String(hex || "").replace("#", "");
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return "";
+      const num = parseInt(clean, 16);
+      return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+    }
+
+    // Tanpa warna tema default: hanya menerapkan warna valid dari database
+    function applyThemeColor(hex) {
+      const clean = String(hex || "").trim();
+      const root = document.documentElement.style;
+      if (!/^#[0-9a-fA-F]{6}$/.test(clean)) {
+        root.setProperty("--accent", "");
+        root.setProperty("--accent-light", "");
+        root.setProperty("--accent-dark", "");
+        root.setProperty("--accent-soft", "");
+        root.setProperty("--accent-glow", "");
+        return;
+      }
+      root.setProperty("--accent", clean);
+      root.setProperty("--accent-light", adjustHex(clean, 28));
+      root.setProperty("--accent-dark", adjustHex(clean, -28));
+      root.setProperty("--accent-soft", hexToRgba(clean, 0.18));
+      root.setProperty("--accent-glow", hexToRgba(clean, 0.45));
+    }
+
+    function renderThumb(el, url, fallback) {
+      const safeUrl = String(url || "").trim();
+      if (safeUrl) {
+        el.innerHTML = `<img src="${escapeHtml(safeUrl)}" alt="icon" />`;
+      } else {
+        el.textContent = fallback;
+      }
+    }
+
+    function parseExpiryMs(raw) {
+      if (!raw) return null;
+      let str = String(raw).trim();
+      if (!str) return null;
+      if (str.includes(" ") && !str.includes("T")) str = str.replace(" ", "T");
+      if (/([+-]\d{2})$/.test(str)) str += ":00";
+      const ms = Date.parse(str);
+      return Number.isNaN(ms) ? null : ms;
+    }
+
+    function getStoredKey() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get("key") || params.get("kode_kunci") || params.get("k");
+      if (fromUrl && fromUrl.trim()) return fromUrl.trim();
+
+      const candidateNames = [
+        "infoa1_key",
+        "infooa1_key",
+        "active_key",
+        "kode_kunci",
+        "Kode_kunci",
+        "user_key",
+        "license_key",
+      ];
+      for (const name of candidateNames) {
+        const v1 = localStorage.getItem(name);
+        if (v1 && v1.trim()) return v1.trim();
+        const v2 = sessionStorage.getItem(name);
+        if (v2 && v2.trim()) return v2.trim();
+      }
+      return "";
+    }
+
+    function getStoredDeviceId() {
+      const candidateNames = ["infoa1_device_id", "infooa1_device_id", "device_id"];
+      for (const name of candidateNames) {
+        const v1 = localStorage.getItem(name);
+        if (v1 && v1.trim()) return v1.trim();
+        const v2 = sessionStorage.getItem(name);
+        if (v2 && v2.trim()) return v2.trim();
+      }
+      return "";
+    }
+
+    function clearStoredKeys() {
+      const names = ["infoa1_key", "infooa1_key", "active_key", "kode_kunci", "Kode_kunci", "user_key", "license_key"];
+      for (const name of names) {
+        localStorage.removeItem(name);
+        sessionStorage.removeItem(name);
+      }
+    }
+
+    function getNotifSignature(notifs) {
+      if (!Array.isArray(notifs) || notifs.length === 0) return "";
+      const first = notifs[0] || {};
+      return `${notifs.length}|${first.title || ""}|${first.time || ""}|${first.message || ""}`;
+    }
+
+    // TABS
+    const tabs = {
+      home: document.getElementById("tabHome"),
+      panel: document.getElementById("tabPanel"),
+      akun: document.getElementById("tabAkun"),
+    };
+
+    function switchTab(name) {
+      document.querySelectorAll(".bottom-nav .nav-item").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === name);
+      });
+      Object.entries(tabs).forEach(([k, el]) => {
+        el.classList.toggle("hidden", k !== name);
+      });
+    }
+
+    document.querySelectorAll(".bottom-nav .nav-item").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // MODALS
+    const notifModal = document.getElementById("notifModal");
+    const menuModal = document.getElementById("menuModal");
+
+    document.getElementById("btnOpenNotif").addEventListener("click", () => {
+      notifModal.classList.remove("hidden");
+      if (latestNotifSignature) {
+        localStorage.setItem(NOTIF_SEEN_KEY, latestNotifSignature);
+      }
+      document.getElementById("notifBadge").classList.add("hidden");
+    });
+
+    document.getElementById("btnCloseNotif").addEventListener("click", () => notifModal.classList.add("hidden"));
+    notifModal.addEventListener("click", (e) => {
+      if (e.target === notifModal) notifModal.classList.add("hidden");
+    });
+
+    document.getElementById("btnOpenMenu").addEventListener("click", () => menuModal.classList.remove("hidden"));
+    document.getElementById("btnCloseMenu").addEventListener("click", () => menuModal.classList.add("hidden"));
+    menuModal.addEventListener("click", (e) => {
+      if (e.target === menuModal) menuModal.classList.add("hidden");
+    });
+
+    document.getElementById("menuSync").addEventListener("click", async () => {
+      menuModal.classList.add("hidden");
+      await syncAll(true);
+    });
+    document.getElementById("menuGoPanel").addEventListener("click", () => {
+      menuModal.classList.add("hidden");
+      switchTab("panel");
+    });
+    document.getElementById("menuGoAkun").addEventListener("click", () => {
+      menuModal.classList.add("hidden");
+      switchTab("akun");
+    });
+    document.getElementById("menuLogout").addEventListener("click", () => {
+      clearStoredKeys();
+      window.location.href = "index.html";
+    });
+
+    // KEY REVEAL & COPY
+    function renderKeyBox() {
+      const box = document.getElementById("activeKeyBox");
+      if (!rawKeyCode) {
+        box.textContent = "-";
+        return;
+      }
+      box.textContent = keyRevealed ? rawKeyCode : "•".repeat(Math.min(12, Math.max(8, rawKeyCode.length)));
+    }
+
+    document.getElementById("btnToggleKey").addEventListener("click", () => {
+      keyRevealed = !keyRevealed;
+      renderKeyBox();
+    });
+
+    document.getElementById("btnCopyKey").addEventListener("click", async () => {
+      if (!rawKeyCode) {
+        showToast("Tidak ada key untuk disalin.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(rawKeyCode);
+        showToast("Key berhasil disalin.");
+      } catch (_) {
+        showToast("Gagal menyalin key.");
+      }
+    });
+
+    // OPEN ANDROID BROWSER
+    function openAndroidBrowser() {
+      if (!isKeyActive) {
+        showToast("Key tidak aktif atau sudah habis.");
+        return;
+      }
+      if (expireMs && expireMs <= Date.now()) {
+        showToast("Masa aktif key telah habis.");
+        window.location.href = "index.html";
+        return;
+      }
+      if (androidUrl) {
+        window.location.href = androidUrl;
+      } else {
+        showToast("Link Android (CEB) belum diatur di Admin Panel.");
+      }
+    }
+
+    document.getElementById("btnOpenAndroid").addEventListener("click", openAndroidBrowser);
+    document.getElementById("btnPanelAndroid").addEventListener("click", openAndroidBrowser);
+
+    document.getElementById("btnSaluranWa").addEventListener("click", () => {
+      if (waChannelUrl) {
+        window.open(waChannelUrl, "_blank", "noopener");
+      } else {
+        showToast("Link Saluran WA belum diatur di Admin Panel.");
+      }
+    });
+
+    document.getElementById("btnCekStatus").addEventListener("click", () => syncAll(true));
+    document.getElementById("btnSync").addEventListener("click", () => syncAll(true));
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      clearStoredKeys();
+      window.location.href = "index.html";
+    });
+
+    // SETTINGS FROM SUPABASE
+    async function loadSettings() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/pengaturan_sistem?id=eq.1&select=*`, { headers });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        const s = rows[0];
+
+        applyThemeColor(s.theme_color);
+        renderThumb(document.getElementById("brandLogo"), s.brand_logo_url || "", s.brand_logo_text || "INFO A1");
+        document.getElementById("brandName").textContent = s.brand_name || "INFO A1";
+
+        const iconUrl = s.web2_icon_url || "";
+        const appName = s.web2_name || "CEB - CBT Exam Browser";
+        const appBio = s.web2_bio || "Platform aktif: Android (CEB)";
+
+        renderThumb(document.getElementById("web2Icon"), iconUrl, "CEB");
+        document.getElementById("web2Name").textContent = appName;
+        document.getElementById("web2Bio").textContent = appBio;
+
+        renderThumb(document.getElementById("panelWeb2Icon"), iconUrl, "CEB");
+        document.getElementById("panelWeb2Name").textContent = appName;
+        document.getElementById("panelWeb2Bio").textContent = appBio;
+
+        androidUrl = s.web2_url || s.android_url || "";
+        waChannelUrl = s.wa_url || s.saluran_wa || s.whatsapp_url || "";
+
+        const notifs = Array.isArray(s.notifications) ? s.notifications : [];
+        const badge = document.getElementById("notifBadge");
+        latestNotifSignature = getNotifSignature(notifs);
+
+        if (notifs.length > 0) {
+          const lastSeen = localStorage.getItem(NOTIF_SEEN_KEY) || "";
+          if (latestNotifSignature !== lastSeen) {
+            badge.textContent = String(notifs.length);
+            badge.classList.remove("hidden");
+          } else {
+            badge.classList.add("hidden");
+          }
+
+          document.getElementById("notifList").innerHTML = notifs.map(n => `
+            <div class="notif-item">
+              <div class="notif-head">
+                <span class="notif-title">${escapeHtml(n.title || "INFO")}</span>
+                <span class="notif-time">${escapeHtml(n.time || "")}</span>
+              </div>
+              <div class="notif-body">${escapeHtml(n.message || "")}</div>
+            </div>
+          `).join("");
+        } else {
+          badge.classList.add("hidden");
+          document.getElementById("notifList").innerHTML = `<div class="empty-msg">Belum ada notifikasi.</div>`;
+        }
+      } catch (_) {}
+    }
+
+    // KEY & COUNTDOWN
+    function setStatusUI(active) {
+      isKeyActive = active;
+      const pill = document.getElementById("topStatusPill");
+      pill.classList.toggle("off", !active);
+      document.getElementById("topStatusText").textContent = active ? "ACTIVE" : "OFF";
+      document.getElementById("panelStatusVal").textContent = active ? "ACTIVE" : "OFF";
+      document.getElementById("panelStatusVal").style.color = active ? "#34d399" : "#f87171";
+
+      document.getElementById("btnOpenAndroid").disabled = !active;
+      document.getElementById("btnPanelAndroid").disabled = !active;
+    }
+
+    function showKeyError(msg) {
+      rawKeyCode = "";
+      expireMs = null;
+      renderKeyBox();
+      setStatusUI(false);
+      document.getElementById("tDays").textContent = "--";
+      document.getElementById("tHours").textContent = "--";
+      document.getElementById("tMins").textContent = "--";
+      document.getElementById("tSecs").textContent = "--";
+      document.getElementById("metaTipe").textContent = "-";
+      document.getElementById("metaExpired").textContent = "-";
+      document.getElementById("metaDevice").textContent = "0/1";
+      document.getElementById("panelTipeVal").textContent = "-";
+      document.getElementById("panelExpiredVal").textContent = "-";
+      document.getElementById("akunSessionCount").textContent = "0";
+      document.getElementById("akunKeySummary").textContent = msg;
+      const note = document.getElementById("timerNote");
+      note.textContent = msg;
+      note.classList.remove("hidden");
+      updateSegments(0);
+    }
+
+    function updateSegments(ratio) {
+      const activeCount = Math.max(0, Math.min(TOTAL_SEGMENTS, Math.round(ratio * TOTAL_SEGMENTS)));
+      const segs = segContainer.querySelectorAll(".seg");
+      segs.forEach((seg, idx) => seg.classList.toggle("active", idx < activeCount));
+    }
+
+    function updateCountdown() {
+      if (!expireMs) return;
+      const diff = expireMs - Date.now();
+      if (diff <= 0) {
+        document.getElementById("tDays").textContent = "00";
+        document.getElementById("tHours").textContent = "00";
+        document.getElementById("tMins").textContent = "00";
+        document.getElementById("tSecs").textContent = "00";
+        updateSegments(0);
+        setStatusUI(false);
+        window.location.href = "index.html";
+        return;
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById("tDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("tHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("tMins").textContent = String(m).padStart(2, "0");
+      document.getElementById("tSecs").textContent = String(s).padStart(2, "0");
+
+      // Visual rasio segmen terhadap siklus 7 hari
+      const maxWindow = 7 * 86400000;
+      updateSegments(Math.min(1, diff / maxWindow));
+    }
+
+    async function loadKeyInfo() {
+      const activeKey = getStoredKey();
+      const deviceId = getStoredDeviceId();
+      document.getElementById("akunDeviceId").textContent = deviceId || "-";
+
+      try {
+        let rows = [];
+        if (activeKey) {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/kunci_akses?Kode_kunci=eq.${encodeURIComponent(activeKey)}&select=*&limit=1`, { headers });
+          if (res.ok) rows = await res.json();
+        } else if (deviceId) {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/kunci_akses?device_id=eq.${encodeURIComponent(deviceId)}&select=*&limit=1`, { headers });
+          if (res.ok) rows = await res.json();
+        }
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          showKeyError(activeKey ? "Key tidak ditemukan di database." : "Key tidak ditemukan di browser.");
+          return;
+        }
+
+        const k = rows[0];
+
+        // Validasi 1 HP 1 Kunci
+        if (k.device_id && deviceId && String(k.device_id) !== String(deviceId)) {
+          showKeyError("Key sudah terikat ke perangkat lain.");
+          return;
+        }
+
+        rawKeyCode = String(k.Kode_kunci || activeKey || "");
+        renderKeyBox();
+
+        const aktif = k.aktif === true;
+        setStatusUI(aktif);
+
+        const tipe = k.type_kunci || "-";
+        document.getElementById("metaTipe").textContent = tipe;
+        document.getElementById("panelTipeVal").textContent = tipe;
+
+        const devText = k.device_id ? "1/1" : "0/1";
+        document.getElementById("metaDevice").textContent = devText;
+        document.getElementById("akunDeviceId").textContent = k.device_id || deviceId || "-";
+        document.getElementById("akunSessionCount").textContent = k.device_id ? "1" : "0";
+        document.getElementById("akunKeySummary").textContent = `${tipe} · ${aktif ? "Aktif" : "Off"}`;
+
+        const parsedMs = parseExpiryMs(k.expired_at);
+        if (parsedMs) {
+          expireMs = parsedMs;
+          const shortExp = new Date(parsedMs).toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+          const fullExp = new Date(parsedMs).toLocaleString("id-ID", {
+            day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+          });
+          document.getElementById("metaExpired").textContent = shortExp;
+          document.getElementById("panelExpiredVal").textContent = fullExp;
+          document.getElementById("timerNote").classList.add("hidden");
+          updateCountdown();
+        } else {
+          expireMs = null;
+          const note = document.getElementById("timerNote");
+          note.textContent = "Masa aktif key belum diatur.";
+          note.classList.remove("hidden");
+          updateSegments(0);
+        }
+      } catch (_) {
+        showKeyError("Gagal mengambil data dari Supabase.");
+      }
+    }
+
+    async function syncAll(notify = false) {
+      await Promise.all([loadSettings(), loadKeyInfo()]);
+      if (notify) showToast("Data berhasil disinkronkan.");
+    }
+
+    syncAll(false);
+    setInterval(updateCountdown, 1000);
+    setInterval(() => syncAll(false), 30000);
+  </script>
+</body>
+</html>
